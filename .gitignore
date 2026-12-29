@@ -1,0 +1,7 @@
+.godot/
+*.blend1
+__pycache__/
+*.pyc
+/android/
+/build/
+export_credentials.cfg

@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://287n1eoqw6mu"
+path="res://.godot/imported/clerk.fnt-6056bacd2813dcf215b4b46581c41fcb.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/clerk.fnt"
+dest_files=["res://.godot/imported/clerk.fnt-6056bacd2813dcf215b4b46581c41fcb.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

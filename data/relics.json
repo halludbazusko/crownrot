@@ -1,0 +1,18 @@
+{
+  "whetstone":   {"name": "Regicide's Whetstone", "stat": "crit", "base": 0.045, "fmt": "+%d%% critical chance", "pct": 100, "desc": "Taken from the hand that sharpened the last blade."},
+  "headsman":    {"name": "Headsman's Hood", "stat": "critd", "base": 0.16, "fmt": "+%d%% critical damage", "pct": 100, "desc": "It never needed eyeholes."},
+  "war_drum":    {"name": "War Drum", "stat": "might", "base": 0.09, "fmt": "+%d%% damage", "pct": 100, "desc": "Skin of an old enemy, voice of an older one."},
+  "quickening":  {"name": "Quickening Vial", "stat": "haste", "base": 0.075, "fmt": "+%d%% attack speed", "pct": 100, "desc": "Borrowed heartbeats."},
+  "deep_well":   {"name": "Water from the Deep Well", "stat": "area", "base": 0.085, "fmt": "+%d%% area", "pct": 100, "desc": "Still falling."},
+  "many_hands":  {"name": "Reliquary of Many Hands", "stat": "count", "base": 0.34, "fmt": "+%s projectiles", "frac": true, "desc": "They all want to help."},
+  "falcon":      {"name": "Falcon Jess", "stat": "speed", "base": 0.10, "fmt": "+%d%% projectile speed", "pct": 100, "desc": "The bird came back. The falconer did not."},
+  "ember_heart": {"name": "Ember Heart", "stat": "burnp", "base": 0.22, "fmt": "+%d%% burn and status power", "pct": 100, "desc": "Warm to the touch for two hundred years."},
+  "grave_soil":  {"name": "Pouch of Grave Soil", "stat": "duration", "base": 0.11, "fmt": "+%d%% duration", "pct": 100, "desc": "Things planted in it stay."},
+  "heartwood":   {"name": "Heartwood Charm", "stat": "hp", "base": 16, "fmt": "+%d maximum health", "desc": "Cut from the tree the kingdom was named for."},
+  "plate":       {"name": "Oath-Plate", "stat": "armor", "base": 1.6, "fmt": "+%s armor", "frac": true, "desc": "Dented in exactly the right places."},
+  "pilgrim":     {"name": "Pilgrim's Boots", "stat": "move", "base": 0.055, "fmt": "+%d%% movement speed", "pct": 100, "desc": "They know the road out."},
+  "censer":      {"name": "Cracked Censer", "stat": "regen", "base": 0.45, "fmt": "+%s health per second", "frac": true, "desc": "The smoke smells like home."},
+  "lodestone":   {"name": "Soul Lodestone", "stat": "magnet", "base": 0.28, "fmt": "+%d%% pickup range", "pct": 100, "desc": "Souls are mostly iron."},
+  "shadowstep":  {"name": "Shadowstep Clasp", "stat": "dodge", "base": 0.12, "fmt": "-%d%% dodge cooldown", "pct": 100, "desc": "Fastens nothing to nothing."},
+  "coin":        {"name": "Ferryman's Coin", "stat": "fortune", "base": 0.16, "fmt": "+%d%% fortune", "pct": 100, "desc": "He gave it back."}
+}

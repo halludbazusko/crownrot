@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bbgkf83d4omxf"
+path="res://.godot/imported/crown_m.fnt-e37ec8c91bd2f7900e8f06f7fda79b31.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/crown_m.fnt"
+dest_files=["res://.godot/imported/crown_m.fnt-e37ec8c91bd2f7900e8f06f7fda79b31.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

@@ -1,0 +1,14 @@
+class_name Ambient
+## Drifting ash (0), embers (1), pollen in the light (2), falling leaves (3), ashfall (4), sparks off the kilns (5), stars coming up through the floor (6), stone dust falling upward (7).
+static func make(k: int) -> GPUParticles3D:
+	var p := GPUParticles3D.new(); p.amount = 260 if k == 0 else 70; p.lifetime = 9.0; p.preprocess = 9.0; p.visibility_aabb = AABB(Vector3(-24, -8, -24), Vector3(48, 24, 48)); p.local_coords = false; p.position.y = 4.0
+	var m := ParticleProcessMaterial.new(); m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX; m.emission_box_extents = Vector3(20, 6, 20); m.gravity = Vector3(0.12, -0.10 if k == 0 else 0.14, 0.05); m.initial_velocity_min = 0.2; m.initial_velocity_max = 0.7; m.direction = Vector3(1, 0, 0.3); m.turbulence_enabled = true; m.turbulence_noise_strength = 0.6; m.turbulence_noise_scale = 3.0; p.process_material = m
+	var q := QuadMesh.new(); q.size = Vector2.ONE * (0.045 if k == 0 else 0.055); var s := StandardMaterial3D.new(); s.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.albedo_color = Color(0.62, 0.66, 0.74, 0.55) if k == 0 else Color(1.5, 0.62, 0.18, 1.0)
+	if k >= 2:
+		p.amount = 220 if k == 2 else 46; m.gravity = Vector3(0.05, 0.02 if k == 2 else -0.55, 0.08); m.initial_velocity_max = 0.45; s.albedo_color = Color(1.7, 1.45, 0.62, 0.9) if k == 2 else Color(0.62, 0.50, 0.16, 1.0); q.size = Vector2.ONE * (0.04 if k == 2 else 0.13)
+		if k == 3: m.turbulence_noise_strength = 1.2; s.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED; s.cull_mode = BaseMaterial3D.CULL_DISABLED; m.particle_flag_rotate_y = true; m.angle_min = -180.0; m.angle_max = 180.0; m.angular_velocity_min = -160.0; m.angular_velocity_max = 160.0; m.emission_shape_offset = Vector3(0, 4, 0)
+	if k == 4: p.amount = 420; m.gravity = Vector3(0.35, -0.75, 0.15); m.emission_shape_offset = Vector3(0, 4, 0); m.turbulence_noise_strength = 0.8; q.size = Vector2.ONE * 0.06; s.albedo_color = Color(0.80, 0.74, 0.70, 0.8)
+	if k == 5: p.amount = 90; m.gravity = Vector3(0.3, 0.55, 0.1); m.turbulence_noise_strength = 1.4; s.albedo_color = Color(2.2, 1.0, 0.28, 1.0); q.size = Vector2.ONE * 0.05
+	if k == 6: p.amount = 130; m.gravity = Vector3(0, 0.22, 0); m.emission_shape_offset = Vector3(0, -4, 0); m.turbulence_noise_strength = 0.35; s.albedo_color = Color(0.62, 0.62, 0.95, 0.9); q.size = Vector2.ONE * 0.05
+	if k == 7: p.amount = 120; m.gravity = Vector3(0.02, 0.35, 0.0); m.turbulence_noise_strength = 0.3; s.albedo_color = Color(0.62, 0.58, 0.74, 0.75); q.size = Vector2.ONE * 0.045
+	s.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; s.distance_fade_min_distance = 3.0; s.distance_fade_max_distance = 7.0; q.material = s; p.draw_pass_1 = q; return p

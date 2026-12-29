@@ -1,0 +1,14 @@
+{
+  "hollow_king": {"name": "The Hollow King", "title": "He Who Would Not Be Buried", "model": "res://assets/bosses/hollow_king.glb", "script": "res://scripts/bosses/hollow_king.gd", "music": "boss", "bar": "#c8821e", "hp": 110000, "dmg": 30, "speed": 4.2, "r": 1.7, "h": 4.0, "phases": [0.62, 0.28], "xp": 400,
+    "wake": ["The bell is silent", "He is awake"], "fall": ["The Hollow King is buried", "The first bell is yours"], "bequest": "The king's bequest", "kept": "The Hollow King keeps his crown, and your oath.",
+    "lore": "On the ninth night the bell rang for his funeral. He had it cut down."},
+  "mother_of_thorns": {"name": "The Mother of Thorns", "title": "Who Took the Graves for Children", "model": "res://assets/bosses/mother_of_thorns.glb", "script": "res://scripts/bosses/mother_of_thorns.gd", "music": "boss2", "bar": "#9c2a3a", "hp": 1500000, "dmg": 60, "speed": 0.0, "r": 2.6, "h": 5.0, "phases": [0.66, 0.30], "xp": 1600, "sleeps": true, "cam": 22.0, "look": 0.45, "bot": 9.5,
+    "wake": ["The forest holds its breath", "Something is getting up"], "fall": ["The Mother is at rest", "The second bell is yours"], "bequest": "The Mother's bequest", "kept": "She has taken you in with the others. She is very gentle about it.",
+    "lore": "The kingdom gave her its dead to be rid of them. She kept every one."},
+  "ashen_colossus": {"name": "The Ashen Colossus", "title": "Whom They Could Not Stop Casting", "model": "res://assets/bosses/ashen_colossus.glb", "script": "res://scripts/bosses/ashen_colossus.gd", "music": "boss3", "bar": "#e08a2a", "hp": 9000000, "dmg": 85, "speed": 0.0, "r": 4.0, "h": 7.0, "phases": [0.66, 0.30], "xp": 5200, "sleeps": true, "cam": 27.0, "look": 0.40, "pitch": -20.0, "bot": 14.0,
+    "wake": ["The kilns go quiet", "The hill was breathing"], "fall": ["The Colossus is cold", "The third bell is yours"], "bequest": "The Colossus's bequest", "kept": "You have been added to the metal. There is always room in the metal.",
+    "lore": "They meant to cast a bell large enough to be forgiven by. They kept pouring. It stood up."},
+  "god_beneath": {"name": "The God Beneath", "title": "To Whom the Bells Were Addressed", "model": "res://assets/bosses/god_beneath.glb", "script": "res://scripts/bosses/god_beneath.gd", "music": "boss4", "bar": "#cdb8ff", "hp": 12500000, "dmg": 102, "speed": 0.0, "r": 4.4, "h": 9.0, "phases": [0.76, 0.50, 0.25], "xp": 9000, "sleeps": false, "cam": 27.0, "look": 0.42, "pitch": -19.0, "bot": 13.0,
+    "wake": ["The floor is listening", "It has been under you the whole time"], "fall": ["The God is dead", "The last bell is yours"], "bequest": "The God's bequest", "kept": "It shuts its eye. You are what it dreams about now.",
+    "lore": "Every bell in the four lands was rung for it. Nobody ever asked whether it wanted to be woken."}
+}

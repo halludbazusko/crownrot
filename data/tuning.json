@@ -1,0 +1,16 @@
+{
+  "xp_curve": {"base": 5.0, "linear": 5.0, "power": 0.90, "exp": 1.90},
+  "weapon_slots": 5, "relic_slots": 6, "weapon_max": 7, "relic_max": 5, "evolve_level": 6,
+  "rarities": [
+    {"id": "common",    "name": "Common",    "weight": 100, "mult": 1.0,  "color": "#a9a493"},
+    {"id": "uncommon",  "name": "Uncommon",  "weight": 58,  "mult": 1.35, "color": "#7fae6a"},
+    {"id": "rare",      "name": "Rare",      "weight": 27,  "mult": 1.8,  "color": "#5c9fe0"},
+    {"id": "epic",      "name": "Epic",      "weight": 10,  "mult": 2.4,  "color": "#b06ae8"},
+    {"id": "legendary", "name": "Legendary", "weight": 3.2, "mult": 3.2,  "color": "#f0a83a"},
+    {"id": "mythic",    "name": "Mythic",    "weight": 0.8, "mult": 4.4,  "color": "#ff4d4d"}
+  ],
+  "fortune_shift": 0.55,
+  "hp_per_minute": 0.30, "hp_per_minute_sq": 0.080, "damage_per_minute": 0.08, "speed_per_minute": 0.022,
+  "elite": {"hp": 9.0, "scale": 1.42, "damage": 1.5, "xp": 14},
+  "director": {"low_pressure": 0.45, "boost": 1.7, "mercy_hp": 0.28, "mercy": 0.6}
+}

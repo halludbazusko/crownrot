@@ -1,0 +1,3 @@
+{"oathless": {"name": "The Oathless", "title": "Last Knight of the Ninth Bell", "model": "res://assets/characters/oathless.glb", "scale": 1.14, "weapon": "oathblade",
+  "lore": "Released from service by a king who did not intend to die. He has come back to ask for his oath.",
+  "stats": {"hp": 110, "move": 7.2, "armor": 0, "regen": 0.25, "crit": 0.06, "critd": 1.8, "magnet": 3.2, "dodge": 1.5}}}

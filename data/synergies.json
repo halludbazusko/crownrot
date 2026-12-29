@@ -1,0 +1,12 @@
+[
+  {"id": "thermal", "name": "Thermal Shatter", "needs": {"fire": 2, "ice": 2}, "elem": "ice", "desc": "Fire on chilled foes, or ice on burning ones, detonates."},
+  {"id": "stormfire", "name": "Stormfire", "needs": {"fire": 2, "lightning": 2}, "elem": "fire", "desc": "Lightning ignites burning foes into an explosion."},
+  {"id": "blackflame", "name": "Blackflame", "needs": {"fire": 2, "dark": 2}, "elem": "dark", "desc": "Foes that die burning implode."},
+  {"id": "shatterpoint", "name": "Shatterpoint", "needs": {"ice": 2, "sword": 2}, "elem": "ice", "desc": "Blades deal double damage to frozen foes and shatter them."},
+  {"id": "galvanic", "name": "Galvanic Edge", "needs": {"sword": 2, "lightning": 2}, "elem": "lightning", "desc": "Critical sword hits release chain lightning."},
+  {"id": "harvest", "name": "Soul Harvest", "needs": {"sword": 2, "dark": 2}, "elem": "dark", "desc": "Blade kills raise a seeking skull."},
+  {"id": "conductor", "name": "Frozen Conductor", "needs": {"ice": 2, "lightning": 2}, "elem": "lightning", "desc": "Lightning leaps three more times and always crits the frozen."},
+  {"id": "eclipse", "name": "Eclipse", "needs": {"holy": 2, "dark": 2}, "elem": "holy", "desc": "Branded foes struck by darkness call down light."},
+  {"id": "pyre", "name": "Pyre of Saints", "needs": {"holy": 2, "fire": 2}, "elem": "holy", "desc": "Branded foes leave healing embers when they fall."},
+  {"id": "resonance", "name": "Arcane Resonance", "needs": {"arcane": 3}, "elem": "arcane", "desc": "Darts shorten the cooldown of every other weapon."}
+]

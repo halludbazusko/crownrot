@@ -1,0 +1,99 @@
+[
+  {"id": "forgotten_kingdom", "name": "The Forgotten Kingdom", "sub": "First of Four", "script": "res://scripts/maps/forgotten_kingdom.gd", "music": "map1", "duration": 600, "boss": "hollow_king", "ready": true,
+   "foes": ["levy", "skeleton", "hound", "gloamwing", "chanter", "knight", "brute"], "scale": {"hp": 1.0, "dmg": 1.0, "spd": 1.0},
+   "road": ["The bell lies where it fell.", "Past the last grave the paving stops, and something has been walking on the other side of it."],
+   "waves": [
+    {"t": 0,   "cap": 46,  "rate": 5.5,  "mix": {"levy": 1.0}},
+    {"t": 25,  "cap": 64,  "rate": 7.0,  "mix": {"levy": 1.0, "hound": 0.22}},
+    {"t": 60,  "cap": 84,  "rate": 9.0,  "mix": {"levy": 1.0, "skeleton": 0.40, "hound": 0.25}},
+    {"t": 110, "cap": 104, "rate": 11.0, "mix": {"levy": 1.0, "skeleton": 0.55, "hound": 0.2, "chanter": 0.05}},
+    {"t": 165, "cap": 126, "rate": 13.0, "mix": {"levy": 0.8, "skeleton": 0.7, "gloamwing": 0.32, "chanter": 0.06, "knight": 0.03}},
+    {"t": 230, "cap": 150, "rate": 15.5, "mix": {"levy": 0.9, "skeleton": 0.6, "hound": 0.5, "knight": 0.09, "chanter": 0.06}},
+    {"t": 300, "cap": 180, "rate": 19.0, "mix": {"levy": 1.0, "skeleton": 0.8, "gloamwing": 0.45, "knight": 0.12, "chanter": 0.09}},
+    {"t": 375, "cap": 212, "rate": 23.0, "mix": {"levy": 0.8, "skeleton": 0.9, "hound": 0.7, "gloamwing": 0.3, "knight": 0.18, "chanter": 0.09, "brute": 0.006}},
+    {"t": 450, "cap": 248, "rate": 28.0, "mix": {"levy": 0.8, "skeleton": 0.9, "hound": 0.5, "gloamwing": 0.5, "knight": 0.26, "chanter": 0.11, "brute": 0.012}},
+    {"t": 530, "cap": 290, "rate": 35.0, "mix": {"levy": 1.0, "skeleton": 1.0, "hound": 0.7, "gloamwing": 0.6, "knight": 0.34, "chanter": 0.12, "brute": 0.02}}
+   ],
+   "events": [
+    {"t": 45, "type": "ring", "who": "levy", "n": 26, "say": "The levy is called"}, {"t": 80, "type": "elite", "who": "skeleton", "say": "A pike-sergeant remembers its post"},
+    {"t": 128, "type": "pack", "who": "hound", "n": 16, "say": "The hounds have your scent"}, {"t": 150, "type": "elite", "who": "levy"}, {"t": 190, "type": "ring", "who": "skeleton", "n": 30, "say": "The wall-guard closes ranks"},
+    {"t": 215, "type": "elite", "who": "knight", "say": "A cursed knight kneels, then rises"}, {"t": 255, "type": "swarm", "who": "gloamwing", "n": 30, "say": "Wings from the belfry"}, {"t": 285, "type": "elite", "who": "chanter"},
+    {"t": 330, "type": "spawn", "who": "brute", "n": 1, "say": "The ossuary stands up"}, {"t": 360, "type": "ring", "who": "levy", "n": 60, "say": "They were all buried here"}, {"t": 395, "type": "elite", "who": "hound"},
+    {"t": 420, "type": "pack", "who": "knight", "n": 8, "say": "The king's own guard"}, {"t": 455, "type": "elite", "who": "brute", "say": "The mausoleum walks"}, {"t": 490, "type": "swarm", "who": "gloamwing", "n": 46}, {"t": 515, "type": "elite", "who": "chanter"},
+    {"t": 540, "type": "ring", "who": "skeleton", "n": 70, "say": "The bell tolls for you"}, {"t": 570, "type": "elite", "who": "knight"}
+   ]},
+  {"id": "cursed_forest", "name": "The Cursed Forest", "sub": "Second of Four", "script": "res://scripts/maps/cursed_forest.gd", "music": "map2", "duration": 600, "boss": "mother_of_thorns", "ready": true,
+   "foes": ["briarling", "woodsman", "sporecap", "stag", "moth", "hexen", "oldgrowth"], "scale": {"hp": 21.0, "grow": 0.5, "dmg": 1.95, "spd": 1.12}, "affixes": ["thorned", "thorned"],
+   "hint": "Red thorns wound. Green pods burst for you.",
+   "road": ["The roots let go of the graves, one by one.", "Beyond the last tree there is no green at all, only heat, and ash coming down like snow."],
+   "waves": [
+    {"t": 0,   "cap": 70,  "rate": 10.0, "mix": {"briarling": 1.0, "woodsman": 0.35}},
+    {"t": 30,  "cap": 95,  "rate": 13.0, "mix": {"briarling": 1.0, "woodsman": 0.6}},
+    {"t": 75,  "cap": 128, "rate": 20.2, "mix": {"briarling": 0.9, "woodsman": 0.7, "sporecap": 0.16}},
+    {"t": 125, "cap": 203, "rate": 33.4, "mix": {"briarling": 0.9, "woodsman": 0.8, "sporecap": 0.14, "moth": 0.35}},
+    {"t": 180, "cap": 233, "rate": 37.3, "mix": {"briarling": 1.0, "woodsman": 0.8, "stag": 0.10, "hexen": 0.05, "moth": 0.2}},
+    {"t": 245, "cap": 264, "rate": 41.2, "mix": {"briarling": 1.0, "woodsman": 1.0, "sporecap": 0.22, "stag": 0.10, "hexen": 0.07}},
+    {"t": 315, "cap": 246, "rate": 35.6, "mix": {"briarling": 0.9, "woodsman": 1.0, "moth": 0.6, "stag": 0.14, "hexen": 0.08, "oldgrowth": 0.006}},
+    {"t": 390, "cap": 280, "rate": 41.6, "mix": {"briarling": 1.2, "woodsman": 1.0, "sporecap": 0.30, "stag": 0.16, "hexen": 0.10, "oldgrowth": 0.010}},
+    {"t": 465, "cap": 300, "rate": 47.5, "mix": {"briarling": 1.2, "woodsman": 1.1, "sporecap": 0.22, "moth": 0.5, "stag": 0.20, "hexen": 0.11, "oldgrowth": 0.014}},
+    {"t": 540, "cap": 300, "rate": 56.4, "mix": {"briarling": 1.5, "woodsman": 1.1, "sporecap": 0.32, "moth": 0.5, "stag": 0.24, "hexen": 0.12, "oldgrowth": 0.020}}
+   ],
+   "events": [
+    {"t": 40, "type": "ring", "who": "briarling", "n": 34, "say": "The hedge gets up"}, {"t": 72, "type": "elite", "who": "woodsman", "say": "A foreman, still giving orders"},
+    {"t": 105, "type": "pack", "who": "sporecap", "n": 12, "say": "Something is running at you, happily"}, {"t": 140, "type": "swarm", "who": "moth", "n": 30, "say": "Moths, from the chapel"},
+    {"t": 170, "type": "pack", "who": "stag", "n": 5, "say": "Antlers between the trees"}, {"t": 205, "type": "elite", "who": "stag"}, {"t": 235, "type": "ring", "who": "woodsman", "n": 40, "say": "The whole felling crew"},
+    {"t": 265, "type": "elite", "who": "hexen", "say": "A lantern nobody lit"}, {"t": 300, "type": "spawn", "who": "oldgrowth", "n": 1, "say": "A tree has got up"}, {"t": 335, "type": "pack", "who": "sporecap", "n": 22},
+    {"t": 360, "type": "ring", "who": "briarling", "n": 70, "say": "She turns over in her sleep"}, {"t": 395, "type": "pack", "who": "stag", "n": 9, "say": "The herd"}, {"t": 425, "type": "elite", "who": "oldgrowth", "say": "The oldest of them"},
+    {"t": 455, "type": "swarm", "who": "moth", "n": 52}, {"t": 490, "type": "elite", "who": "hexen"}, {"t": 515, "type": "spawn", "who": "oldgrowth", "n": 3, "say": "The treeline is closer than it was"},
+    {"t": 545, "type": "ring", "who": "woodsman", "n": 74, "say": "Her eyes are open"}, {"t": 575, "type": "elite", "who": "stag"}
+   ]},
+  {"id": "ashen_wasteland", "name": "The Ashen Wasteland", "sub": "Third of Four", "script": "res://scripts/maps/ashen_wasteland.gd", "music": "map3", "duration": 600, "boss": "ashen_colossus", "ready": true,
+   "foes": ["cinderling", "stakebound", "ashkite", "lamprey", "stoker", "ladler", "crucible"], "scale": {"hp": 300.0, "grow": 0.32, "dmg": 3.4, "spd": 1.22}, "wind": 9.0, "affixes": ["molten", "molten"],
+   "hint": "When the cracks redden, step off them. Blue bells put fires out.",
+   "road": ["The hill lies down in its lake, and the lake goes out.", "Past it the ground simply stops. There is a stair. It does not seem to be attached to anything."],
+   "waves": [
+    {"t": 0,   "cap": 110, "rate": 22.0, "mix": {"cinderling": 1.0, "stakebound": 0.4}},
+    {"t": 25,  "cap": 145, "rate": 27.0, "mix": {"cinderling": 1.0, "stakebound": 0.6, "ashkite": 0.10}},
+    {"t": 65,  "cap": 185, "rate": 34.0, "mix": {"cinderling": 1.0, "stakebound": 0.8, "lamprey": 0.07, "ashkite": 0.08}},
+    {"t": 115, "cap": 225, "rate": 40.0, "mix": {"cinderling": 1.0, "stakebound": 0.9, "lamprey": 0.09, "stoker": 0.05}},
+    {"t": 170, "cap": 245, "rate": 43.0, "mix": {"cinderling": 1.1, "stakebound": 0.9, "ashkite": 0.16, "ladler": 0.06, "stoker": 0.05}},
+    {"t": 235, "cap": 255, "rate": 43.0, "mix": {"cinderling": 1.0, "stakebound": 1.1, "lamprey": 0.14, "ladler": 0.06, "stoker": 0.08}},
+    {"t": 305, "cap": 250, "rate": 41.0, "mix": {"cinderling": 1.1, "stakebound": 1.0, "ashkite": 0.24, "lamprey": 0.10, "crucible": 0.006, "stoker": 0.08}},
+    {"t": 380, "cap": 285, "rate": 47.0, "mix": {"cinderling": 1.4, "stakebound": 1.1, "lamprey": 0.16, "ladler": 0.10, "stoker": 0.10, "crucible": 0.009}},
+    {"t": 455, "cap": 300, "rate": 52.0, "mix": {"cinderling": 1.4, "stakebound": 1.2, "ashkite": 0.22, "lamprey": 0.14, "ladler": 0.09, "stoker": 0.12, "crucible": 0.012}},
+    {"t": 535, "cap": 300, "rate": 60.0, "mix": {"cinderling": 1.8, "stakebound": 1.2, "ashkite": 0.22, "lamprey": 0.18, "ladler": 0.11, "stoker": 0.14, "crucible": 0.018}}
+   ],
+   "events": [
+    {"t": 30, "type": "ring", "who": "cinderling", "n": 44, "say": "Small fires, walking"}, {"t": 58, "type": "elite", "who": "stakebound", "say": "She brought the stake with her"},
+    {"t": 90, "type": "swarm", "who": "ashkite", "n": 12, "say": "Burning pages, overhead"}, {"t": 122, "type": "pack", "who": "lamprey", "n": 5, "say": "Something is swimming in the ash"}, {"t": 150, "type": "elite", "who": "lamprey"},
+    {"t": 180, "type": "ring", "who": "stakebound", "n": 46, "say": "Everyone who was ever burned here"}, {"t": 210, "type": "pack", "who": "stoker", "n": 5, "say": "The furnace shift"}, {"t": 245, "type": "elite", "who": "ladler", "say": "A blessing, whether you want it or not"},
+    {"t": 280, "type": "spawn", "who": "crucible", "n": 1, "say": "The crucible has come looking for its mould"}, {"t": 315, "type": "ring", "who": "cinderling", "n": 80, "say": "The hill breathes in"}, {"t": 345, "type": "swarm", "who": "ashkite", "n": 18},
+    {"t": 372, "type": "elite", "who": "stoker", "say": "The oldest pair of lungs in the valley"}, {"t": 400, "type": "pack", "who": "lamprey", "n": 11, "say": "The ash is moving"}, {"t": 432, "type": "elite", "who": "crucible", "say": "The First Crucible"},
+    {"t": 465, "type": "ring", "who": "stakebound", "n": 80}, {"t": 495, "type": "elite", "who": "ladler"}, {"t": 520, "type": "spawn", "who": "crucible", "n": 3, "say": "They are carrying metal to the lake"},
+    {"t": 548, "type": "ring", "who": "cinderling", "n": 90, "say": "The hill has opened its eyes"}, {"t": 575, "type": "elite", "who": "stoker"}
+   ]},
+  {"id": "ancient_abyss", "name": "The Ancient Abyss", "sub": "Last of Four", "script": "res://scripts/maps/ancient_abyss.gd", "music": "map4", "duration": 600, "boss": "god_beneath", "ready": true,
+   "foes": ["nulling", "saint", "starwheel", "ocule", "folded", "cantor", "warden"], "scale": {"hp": 1500.0, "grow": 0.30, "dmg": 4.7, "spd": 1.28}, "wind": 2.0, "affixes": ["hollow", "hollow"],
+   "hint": "Red floor is about to be gone. Stay by a blue lamp.",
+   "road": ["The eye shuts.", "There is no fifth bell. There is a morning, and nobody has used it yet."],
+   "waves": [
+    {"t": 0,   "cap": 120, "rate": 24.0, "mix": {"nulling": 1.0, "saint": 0.35}},
+    {"t": 25,  "cap": 155, "rate": 30.0, "mix": {"nulling": 1.0, "saint": 0.6, "starwheel": 0.05}},
+    {"t": 65,  "cap": 195, "rate": 36.0, "mix": {"nulling": 1.0, "saint": 0.8, "starwheel": 0.08, "ocule": 0.05}},
+    {"t": 115, "cap": 230, "rate": 42.0, "mix": {"nulling": 1.1, "saint": 0.9, "ocule": 0.08, "folded": 0.07}},
+    {"t": 170, "cap": 250, "rate": 45.0, "mix": {"nulling": 1.1, "saint": 0.9, "starwheel": 0.12, "folded": 0.07, "cantor": 0.05}},
+    {"t": 235, "cap": 260, "rate": 46.0, "mix": {"nulling": 1.1, "saint": 1.1, "ocule": 0.10, "cantor": 0.06, "folded": 0.10}},
+    {"t": 305, "cap": 262, "rate": 46.0, "mix": {"nulling": 1.2, "saint": 1.0, "starwheel": 0.16, "ocule": 0.08, "warden": 0.007, "cantor": 0.06}},
+    {"t": 380, "cap": 290, "rate": 50.0, "mix": {"nulling": 1.4, "saint": 1.1, "folded": 0.15, "ocule": 0.11, "cantor": 0.07, "warden": 0.010}},
+    {"t": 455, "cap": 305, "rate": 55.0, "mix": {"nulling": 1.4, "saint": 1.2, "starwheel": 0.18, "folded": 0.13, "ocule": 0.11, "cantor": 0.08, "warden": 0.013}},
+    {"t": 535, "cap": 305, "rate": 64.0, "mix": {"nulling": 1.8, "saint": 1.2, "starwheel": 0.18, "folded": 0.16, "ocule": 0.13, "cantor": 0.09, "warden": 0.019}}
+   ],
+   "events": [
+    {"t": 30, "type": "ring", "who": "nulling", "n": 46, "say": "Things that were never finished"}, {"t": 58, "type": "elite", "who": "saint", "say": "A saint of nobody"}, {"t": 88, "type": "pack", "who": "starwheel", "n": 5, "say": "Stars, coming down on their edges"},
+    {"t": 120, "type": "swarm", "who": "ocule", "n": 7, "say": "Watched, from several places"}, {"t": 150, "type": "elite", "who": "starwheel"}, {"t": 182, "type": "ring", "who": "saint", "n": 48, "say": "The Drowned Choir stands up"},
+    {"t": 212, "type": "pack", "who": "folded", "n": 7, "say": "Someone is behind you"}, {"t": 246, "type": "elite", "who": "cantor", "say": "The first note"}, {"t": 282, "type": "spawn", "who": "warden", "n": 1, "say": "A keeper of the great clock"},
+    {"t": 315, "type": "ring", "who": "nulling", "n": 84, "say": "The floor is thin here"}, {"t": 345, "type": "pack", "who": "starwheel", "n": 10}, {"t": 372, "type": "elite", "who": "folded", "say": "It has been standing there since you arrived"},
+    {"t": 402, "type": "swarm", "who": "ocule", "n": 12, "say": "Every eye that ever closed on it"}, {"t": 434, "type": "elite", "who": "warden", "say": "The Keeper of the Last Hour"}, {"t": 466, "type": "ring", "who": "saint", "n": 84}, {"t": 496, "type": "elite", "who": "cantor"},
+    {"t": 522, "type": "spawn", "who": "warden", "n": 3, "say": "The clock has stopped. Its keepers have not"}, {"t": 550, "type": "ring", "who": "nulling", "n": 90, "say": "It knows your name now"}, {"t": 576, "type": "elite", "who": "ocule"}
+   ]}
+]

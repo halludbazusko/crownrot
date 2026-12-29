@@ -1,0 +1,13 @@
+{
+  "corpse_bloom":  {"name": "Corpse Bloom", "rarity": 2, "desc": "Slain foes have an 18% chance to explode.", "elem": "fire"},
+  "venom":         {"name": "Widow's Venom", "rarity": 2, "desc": "Every hit poisons, stacking up to ten times.", "elem": "poison"},
+  "ember_ring":    {"name": "Ring of Embers", "rarity": 2, "desc": "Three fireballs orbit you without end.", "elem": "fire"},
+  "storm_eye":     {"name": "Eye of the Storm", "rarity": 3, "desc": "Lightning strikes four nearby foes every 2.5 seconds.", "elem": "lightning"},
+  "bloodpact":     {"name": "Blood Pact", "rarity": 3, "desc": "Kills restore 1 health. Elites restore 25.", "elem": "hostile"},
+  "twin_oath":     {"name": "Twin Oath", "rarity": 3, "desc": "Weapons have a 25% chance to strike twice.", "elem": "steel"},
+  "glass_crown":   {"name": "Crown of Glass", "rarity": 4, "desc": "+65% damage. -30% maximum health.", "elem": "ice"},
+  "second_vow":    {"name": "The Second Vow", "rarity": 4, "desc": "Once, death releases you and burns everything near.", "elem": "holy"},
+  "chain_reaction":{"name": "Chain Reaction", "rarity": 4, "desc": "Your explosions have a 22% chance to set off another.", "elem": "fire"},
+  "kings_wrath":   {"name": "King's Wrath", "rarity": 5, "desc": "Every 9 seconds, all weapons fire three times at once.", "elem": "royal"},
+  "worldbreaker":  {"name": "Worldbreaker", "rarity": 5, "desc": "Every 90 kills, twelve stars fall.", "elem": "fire"}
+}
