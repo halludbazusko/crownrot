@@ -3,16 +3,16 @@ shader_type spatial;
 // basis.z = heading * tail length, basis.x length = radius. custom: seed, mode, age(s), param. COLOR: ramp row/16, intensity, tail, alpha
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, world_vertex_coords, fog_disabled, shadows_disabled;
 #include "res://shaders/vfx/fx.gdshaderinc"
-varying vec4 cu; varying vec4 ic; varying float part; varying float gr;
+varying vec4 cu; varying vec4 ic; varying float part; varying float gr; varying float close;
 void vertex() {
-	cu = INSTANCE_CUSTOM; ic = COLOR; part = UV2.x; vec3 o = MODEL_MATRIX[3].xyz, f = MODEL_MATRIX[2].xyz; float R = length(MODEL_MATRIX[0].xyz), L = length(f); vec3 d = f / max(L, 1e-4);
+	cu = INSTANCE_CUSTOM; ic = COLOR; part = UV2.x; close = 1.0 - smoothstep(5.0, 11.0, distance(MODEL_MATRIX[3].xz, player_pos.xz)); vec3 o = MODEL_MATRIX[3].xyz, f = MODEL_MATRIX[2].xyz; float R = length(MODEL_MATRIX[0].xyz), L = length(f); vec3 d = f / max(L, 1e-4);
 	gr = clamp(floor(R * 26.0), 26.0, 72.0);      // big orbs keep small pixels
 	if (R < 0.001) VERTEX = vec3(0.0, -9999.0, 0.0);
 	else if (UV2.x > 0.5) { vec3 c = o + normalize(CAMERA_POSITION_WORLD - o) * R * 0.35; VERTEX = c + (INV_VIEW_MATRIX[0].xyz * (UV.x - 0.5) + INV_VIEW_MATRIX[1].xyz * (0.5 - UV.y)) * R * 3.0; }
 	else { vec3 s = normalize(cross(d, CAMERA_POSITION_WORLD - o)); VERTEX = o + d * R * 0.9 - d * UV.y * (L + R * 0.9) + s * (UV.x - 0.5) * R * 2.7; }
 }
 void fragment() {
-	int m = int(cu.y + 0.5); float row = floor(ic.r * 16.0 + 0.5), v = 0.0, o = 0.5, t = cu.z;
+	int m = int(cu.y + 0.5); float row = floor(ic.r * 16.0 + 0.5), v = 0.0, o = 0.5, t = cu.z; bool rim = false;
 	if (part < 0.5) {
 		vec2 uv = vec2((floor(UV.x * 14.0) + 0.5) / 14.0, (floor(UV.y * 30.0) + 0.5) / 30.0); float x = abs(uv.x * 2.0 - 1.0), y = uv.y; float w = sqrt(min(1.0, y * 5.0)) * pow(1.0 - y, 0.75);
 		float n = nz(vec2(uv.x * 0.45 + cu.x, y * 0.42 - t * 1.7)).r, st = nz(vec2(uv.x * 0.8 + cu.x, y * 0.1 - t * 0.8)).a;
@@ -32,10 +32,12 @@ void fragment() {
 		else if (m == 4) { vec2 q = abs(p); float star = max(0.0, 1.0 - (q.x * q.y * 16.0 + r * 0.75)); float c = cos(t * 5.0), s = sin(t * 5.0); vec2 e = abs(mat2(vec2(c, s), vec2(-s, c)) * p); float dia = smoothstep(0.14, 0.0, abs(e.x + e.y - 0.85)); v = star * 1.3 + dia * 0.9; o = 0.3; }
 		else if (m == 5) { float c = cos(t * 9.0), s = sin(t * 9.0); vec2 e = abs(mat2(vec2(c, s), vec2(-s, c)) * p); float dd = e.x + e.y * 0.55; v = smoothstep(0.8, 0.1, dd) * 1.2 + smoothstep(0.10, 0.0, abs(max(e.x, e.y) - 0.78)) * 0.6; }
 		else if (m == 6) { vec2 q = vec2(abs(p.x), p.y); float sk = max(length(q - vec2(0.0, 0.18)) - 0.78, -(length(q - vec2(0.30, 0.08)) - 0.23)); float jaw = max(abs(q.x) - 0.40, abs(p.y + 0.62) - 0.26); bool teeth = p.y < -0.55 && fract(p.x * 3.2 + 0.5) < 0.28; float b = min(sk, jaw); if (b < 0.0 && !teeth && length(q - vec2(0.0, -0.22)) > 0.13) { v = 0.62 + (p.y + 0.4) * 0.25 + step(-0.14, b) * -0.15; o = 0.95; } else { v = smoothstep(1.35, 0.4, r) * 0.55 * nz(p * 0.2 + vec2(cu.x, -t)).r * 1.6; if (length(q - vec2(0.30, 0.08)) < 0.13) v = 1.0; o = 0.6; } }
-		else if (m == 8) { v = r < 0.42 ? 1.05 : (r < 0.86 ? 0.52 + 0.12 * sin(a * 3.0 + t * 14.0) : (r < 1.06 ? 0.10 : smoothstep(1.5, 1.05, r) * 0.32)); o = r < 1.06 ? 0.95 : 0.25; }
+		else if (m == 8) { // white heart, red body, black rim, thin red ring: it has to read on fire, on snow and on another explosion
+			float ring = step(1.20, r) * step(r, 1.36 + 0.06 * sin(t * 11.0)); v = r < 0.44 ? 1.05 : (r < 0.86 ? 0.55 + 0.12 * sin(a * 3.0 + t * 14.0) : ring * 0.62 * close); o = r < 1.20 ? 1.0 : 0.9 * ring * close; if (r >= 0.86 && r < mix(1.04, 1.20, close)) { rim = true; v = 0.06; } }
 		else { float n = nz(p * 0.16 + vec2(cu.x - t * 0.5, t * 0.9)).r; v = (1.1 - r) * 1.15 + (n - 0.5) * 0.95; o = 0.75; }
 		if (v < 0.05 && !(m == 3 && r < 0.8)) discard; v = max(v, 0.0);
 	}
 	if (v >= 0.0) { ALBEDO = ramp(v, row) * ic.g * ic.a * min(1.0, 0.4 + v * 1.5); ALPHA = clamp(o * min(1.0, v * 2.5) * ic.a, 0.0, 1.0); if (m == 3 && part > 0.5 && length(UV * 3.0 - 1.5) < 0.80) ALPHA = 0.94 * ic.a; }
+	if (rim) { ALBEDO = vec3(0.012, 0.004, 0.010); ALPHA = 0.94 * ic.a; }
 	float th = thin(ic.r, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD); ALBEDO *= th; ALPHA *= th;
 }

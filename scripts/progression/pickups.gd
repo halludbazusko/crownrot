@@ -16,7 +16,11 @@ func drop(p: Vector3, x: float) -> void:
 		if bank < 12.0: return
 		x = bank; bank = 0.0
 	if list.size() >= CAP - 20: bank += x; return
-	_new(p, x, 0)
+	if list.size() > 40:      # a crowded floor: new souls join one that already lies close by
+		for i in 28:
+			var o: G = list[-1 - i]
+			if o.k == 0 and not o.pull and absf(o.p.x - p.x) < 2.2 and absf(o.p.z - p.z) < 2.2: o.x += x; o.t = minf(o.t, 0.3); x = 0.0; break
+	if x > 0.0: _new(p, x, 0)
 	# Healing: likelier the more you are hurt, with a pause between two so that a late horde does not make you immortal.
 	if heal_gap <= 0.0 and hearts < 12 and randf() < 0.011 * (2.0 - clampf(game.player.hp / game.st.maxhp, 0.0, 1.0)): _new(p, 18.0, 1); heal_gap = 2.4
 	elif randf() < 0.0012: _new(p, 0.0, 2)
@@ -45,7 +49,7 @@ func tick(dt: float) -> void:
 		if n < CAP:
 			var y: float = game.ground.height(g.p.x, g.p.z) + 0.45 + 0.10 * sin(g.t * 3.0 + g.p.x) + maxf(0.0, 0.8 - g.t * 2.4) * 0.8; var s: float = (0.40 if g.x < 3 else 0.56 if g.x < 10 else 0.85) if g.k == 0 else 0.95; var a: float = g.t * 2.2 + g.p.z; var c := cos(a) * s; var q := sin(a) * s
 			var row := (11 if g.x < 3 else 2 if g.x < 10 else 3) if g.k == 0 else (10 if g.k == 1 else 4)
-			Projectiles.write(buf, n * 20, Vector3(c, 0, -q), Vector3(0, s * (0.8 if g.k == 0 else 0.6), 0), Vector3(q, 0, c), Vector3(g.p.x, y, g.p.z), row / 16.0, 1.35, 1.0, 1.0, fmod(g.p.x, 1.0), 3.0, g.t, 0.0); n += 1
+			Projectiles.write(buf, n * 20, Vector3(c, 0, -q), Vector3(0, s * (0.8 if g.k == 0 else 0.6), 0), Vector3(q, 0, c), Vector3(g.p.x, y, g.p.z), row / 16.0, 1.35 * (1.0 - 0.4 * game.fx.shown) if g.k == 0 else 1.5, 1.0, 1.0, fmod(g.p.x, 1.0), 3.0, g.t, 0.0); n += 1
 	list = keep; mm.visible_instance_count = n
 	if n > 0: mm.buffer = buf
 	if gain > 0.0: game.gain_xp(gain)

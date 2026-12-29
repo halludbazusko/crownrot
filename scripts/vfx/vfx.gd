@@ -2,7 +2,7 @@ class_name Vfx extends Node3D
 ## Owns every effect layer, the light pool, ribbons and screen feedback. Gameplay code only calls the verbs below.
 var crowd := 0.0      # how much friendly magic is on screen right now
 var shown := 0.0; var L := {}; var now := 0.0; var rig: CameraRig; var ground: Ground; var density := 1.0; var quality := 2
-var lights: Array[OmniLight3D] = []; var li := 0; var ribbons: Array[Dictionary] = []; var rib_mesh := ArrayMesh.new(); var grade: ShaderMaterial; var shocks: Array[Dictionary] = []; var hurt := 0.0; var flash := 0.0
+var lights: Array[OmniLight3D] = []; var li := 0; var ribbons: Array[Dictionary] = []; var rib_mesh := ArrayMesh.new(); var grade: ShaderMaterial; var shocks: Array[Dictionary] = []; var hurt := 0.0; var over := 1.0; var flash := 0.0
 const RB := 14
 
 func _ready() -> void:
@@ -86,7 +86,7 @@ func tele_lane(pos: Vector3, yaw: float, w: float, len_: float, life: float) -> 
 
 func light(pos: Vector3, col: Color, energy: float, rng: float, life: float) -> void:
 	if quality == 0 or (rig and pos.distance_squared_to(rig.focus) > 1200.0): return
-	var o := lights[li]; li = (li + 1) % lights.size(); o.visible = true; o.position = pos; o.light_color = col; o.omni_range = rng; o.set_meta("e", energy); o.set_meta("t", life); o.set_meta("l", life); o.light_energy = energy
+	var o := lights[li]; li = (li + 1) % lights.size(); o.visible = true; o.position = pos; o.light_color = col; o.omni_range = rng; o.set_meta("e", energy); o.set_meta("t", life); o.set_meta("l", life); o.light_energy = energy * (1.0 - 0.85 * shown)
 func shock(pos: Vector3, strength: float, speed := 0.9) -> void:
 	if quality > 0 and rig and not rig.cam.is_position_behind(pos): shocks.append({"p": pos, "a": 0.0, "s": strength, "v": speed}); if shocks.size() > 4: shocks.pop_front()
 
@@ -116,9 +116,11 @@ static func feed(r: Dictionary, p: Vector3) -> void:
 	r.pts = P
 
 func tick(dt: float) -> void:
-	now += dt; crowd *= exp(-dt * 3.0); shown = lerpf(shown, load_(), 1.0 - exp(-dt * 5.0)); RenderingServer.global_shader_parameter_set("fx_crowd", shown); RenderingServer.global_shader_parameter_set("fx_time", now)
+	now += dt; crowd *= exp(-dt * 3.0); shown = lerpf(shown, load_(), 1.0 - exp(-dt * 5.0)); RenderingServer.global_shader_parameter_set("fx_crowd", shown)
+	# past a full screen, more magic means each piece of it gets quieter: the sum stays about the same
+	over = lerpf(over, clampf(60.0 / maxf(crowd, 1.0), 0.22, 1.0), 1.0 - exp(-dt * 5.0)); RenderingServer.global_shader_parameter_set("fx_own", float(Settings.g("own_fx")) * over); RenderingServer.global_shader_parameter_set("fx_time", now)
 	for o in lights:
-		if o.visible: var l: float = o.get_meta("l") - dt; o.set_meta("l", l); o.visible = l > 0.0; o.light_energy = float(o.get_meta("e")) * pow(maxf(l, 0.0) / float(o.get_meta("t")), 1.4)
+		if o.visible: var l: float = o.get_meta("l") - dt; o.set_meta("l", l); o.visible = l > 0.0; o.light_energy = float(o.get_meta("e")) * (1.0 - 0.85 * shown) * pow(maxf(l, 0.0) / float(o.get_meta("t")), 1.4)
 	_ribbons(dt); hurt = move_toward(hurt, 0.0, dt * 2.4); flash = move_toward(flash, 0.0, dt * 2.6)
 	if grade:
 		var S := []; S.resize(4); S.fill(Vector4.ZERO); var k := 0; var keep: Array[Dictionary] = []; var vs := get_viewport().get_visible_rect().size

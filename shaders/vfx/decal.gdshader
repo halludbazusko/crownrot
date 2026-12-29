@@ -35,5 +35,6 @@ void fragment() {
 	else if (k == 8) { float half_a = ic.b * PI; float fa = abs(atan(p.x, p.y)); if (fa > half_a || r > 1.0) discard; float edge = max(ringv(r, 0.97, px * 2.0), smoothstep(px * 2.0, 0.0, (half_a - fa) * r)); v = 0.13 + 0.12 * n + edge * 0.8 + step(r, a) * 0.22; v *= smoothstep(0.0, 0.08, a); v += step(0.86, a) * 0.35; o = 0.42; }            // telegraph cone (param = half angle / PI)
 	else if (k == 9) { vec2 q = vec2(p.x + (nz(vec2(p.y * sc.y * 0.06, seed)).r - 0.5) * 0.9, p.y); float w0 = 0.42 * (1.0 - pow(abs(p.y), 3.0)); float e = step((p.y + 1.0) * 0.5, a * 7.0); float c = smoothstep(w0, w0 * 0.35, abs(q.x)) * e; v = c * (1.1 - a * 1.25) + 0.05 * c; o = c * fade; }                 // straight fissure
 	else if (k == 10) { v = smoothstep(1.0, 0.0, r) * 0.55 * fade * smoothstep(0.0, 0.1, a); v *= v * 1.6; o = v * 0.2; }                                                                      // soft light pool
+	if (k >= 6 && k <= 8) { o = mix(o, min(1.0, o * 1.75), fx_crowd); v -= 0.20 * fx_crowd * step(0.86, a) * step(0.3, v); }      // in a crowd a warning darkens the ground it lies on
 	if (k != 1) { if (v < 0.035) discard; ALBEDO = ramp(v, floor(ic.r * 16.0 + 0.5)) * ic.g * min(1.0, 0.25 + v * 1.4) * ic.a; ALPHA = clamp(o * ic.a, 0.0, 1.0); }
 }

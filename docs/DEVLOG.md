@@ -1,5 +1,46 @@
 # Development log
 
+## 2026-12-29: two heroes, jumping, shorter maps, save and continue, readability
+
+### Implemented and run in the game
+
+- **Heroes**: the Lamplighter and the Magpie, each with a model, animations, starting weapon and trait. The Oathless gained a
+  trait too. The Gloom Sickle, the Magpie's weapon, can now evolve into the Black Moon.
+- **Jump** on Space, dodge on Shift. Clears enemy shots, roots, fissures, briars, metal, missing floor and the sweeping boss
+  attacks. A shadow marks the landing spot.
+- **Maps** last seven minutes instead of ten. Waves, events and experience are compressed with them.
+- **Save and continue**: automatic, plus "Save and leave" in the pause menu.
+- **Readability**: enemy shots drawn last with a black rim, and a red ring when close. Warnings darken the ground under them. The
+  hero's own effects and lights get quieter as the screen fills, most of all around the hero. Fewer damage numbers, souls that
+  lie together merge. New setting "Your own effects".
+
+### How it was tested
+
+| Check | Result |
+|---|---|
+| Five new games by the bot, normal health | One Lamplighter died late on map one; the other four reached map three at levels 74 to 83 |
+| Those four, carried on from their map-three builds | All won in the end: three of them finished from their own save files. This was before the synergy fix below |
+| Level at the end of map one, before and after shortening | 46, now 45 to 47 |
+| Standing still before a boss attack, planted against hopping blindly for a minute | Colossus sweep 13 hits against 8, God's blade 9 against 5 |
+| Continue from the menu, on map one and map four | Same build, level and time |
+| "Abandon the oath", and winning | The save is removed |
+| Closing the window mid-run | Saved at that second |
+| 1080p, last map, full build, 200 extra enemies | 42 to 102 fps; the previous version 27 to 93 in the same scene |
+| Magpie in the abyss after the synergy fix, from two builds | Won with a sturdy one, died five times with a Glass Crown one, which killed the Oathless twice as well |
+| Standalone `.exe` (161 MB, 64-bit), copied to an empty folder | Starts and closes normally; all four maps play without errors; save, continue and abandon work. Not signed, not tried on a second computer |
+
+### Problems found and fixed while testing
+
+- Eclipse, Thermal Shock and Stormfire handed on damage that had already been multiplied by a critical hit, so chains of blasts
+  grew without limit: one run counted 99 billion. A blast born of a blast now never grows.
+- With a complete build the lights of dozens of explosions bleached the ground white.
+
+### Known issues
+
+- Not played by a person yet: feel of the jump, difficulty of the shorter maps, balance between the heroes.
+- No complete run from a new game has been played since the synergy fix.
+- With a full build and 200 extra enemies on the last map, 1080p drops to 42 fps on an RTX 4060. The previous version did no better.
+
 ## 2026-12-29: map four, the Ancient Abyss, and more healing
 
 ### Implemented and run in the game

@@ -38,7 +38,7 @@ static func frame(c: CanvasItem, r: Rect2, accent := LINE, fill := PANEL) -> voi
 		c.draw_colored_polygon(PackedVector2Array([p - d * 3, p + Vector2(d.x * 6, -d.y * 3), p + Vector2(d.x * 1, d.y * 1), p + Vector2(-d.x * 3, d.y * 6)]), INK); c.draw_colored_polygon(PackedVector2Array([p - d * 2, p + Vector2(d.x * 5, -d.y * 2), p + Vector2(d.x * 0.5, d.y * 0.5), p + Vector2(-d.x * 2, d.y * 5)]), Color(accent.lightened(0.25), accent.a))
 static func rule(c: CanvasItem, m: Vector2, w: float, col := GOLD) -> void:
 	m = m.round(); c.draw_rect(Rect2(m.x - w * 0.5, m.y, w * 0.5 - 6, 1), Color(col, col.a * 0.6)); c.draw_rect(Rect2(m.x + 6, m.y, w * 0.5 - 6, 1), Color(col, col.a * 0.6)); gem(c, m + Vector2(0, 0.5), 3.5, col)
-static func gem(c: CanvasItem, m: Vector2, s: float, col: Color) -> void: c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -s), m + Vector2(s, 0), m + Vector2(0, s), m + Vector2(-s, 0)]), col); c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -s), m + Vector2(s, 0), m]), col.lightened(0.35))
+static func gem(c: CanvasItem, m: Vector2, s: float, col: Color) -> void: if s > 0.4: c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -s), m + Vector2(s, 0), m + Vector2(0, s), m + Vector2(-s, 0)]), col); c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -s), m + Vector2(s, 0), m]), col.lightened(0.35))
 static func bar(c: CanvasItem, r: Rect2, k: float, col: Color, ghost := -1.0, dark := Color("#1a1016")) -> void:
 	r = Rect2(r.position.round(), r.size.round()); c.draw_rect(r.grow(2), INK); c.draw_rect(r.grow(1), LINE); c.draw_rect(r, dark); k = clampf(k, 0.0, 1.0)
 	if ghost > k: c.draw_rect(Rect2(r.position, Vector2(roundf(r.size.x * minf(ghost, 1.0)), r.size.y)), Color("#e8c98a"))

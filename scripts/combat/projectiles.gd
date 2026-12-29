@@ -4,8 +4,8 @@ class P:
 	var pos: Vector3; var vel: Vector3; var age := 0.0; var life := 2.0; var rad := 0.4; var dmg := 1.0; var elem := "fire"; var ramp := 0; var mode := 0; var solid := -1; var size := 0.4; var tail := 1.6; var inten := 1.2
 	var pierce := 0; var hits := {}; var hostile := false; var home := 0.0; var target: RefCounted; var boom := 0.0; var kind := 0; var src: RefCounted; var kb := 1.0; var rib := {}; var seed := 0.0; var h := 1.0; var ang := 0.0; var orbit := 0.0; var spin := 0.0; var turn := 0.0; var accel := 0.0; var boomer := 0; var tgt := Vector3.ZERO; var rehit := 0.0; var dead := false; var pull := 0.0; var recipe := ""; var data := 0.0; var ret := 0.0
 enum { STRAIGHT, HOMING, BOOMERANG, ORB, FALL, ORBIT }
-const COMET := 700; const SOLID := 220
-var game: Node; var list: Array[P] = []; var comet: MultiMesh; var solids: Array[MultiMesh] = []; var cb := PackedFloat32Array(); var sb: Array[PackedFloat32Array] = []; var hostile_n := 0
+const COMET := 700; const THREAT := 440; const SOLID := 220
+var game: Node; var list: Array[P] = []; var comet: MultiMesh; var threat: MultiMesh; var hb := PackedFloat32Array(); var solids: Array[MultiMesh] = []; var cb := PackedFloat32Array(); var sb: Array[PackedFloat32Array] = []; var hostile_n := 0
 
 func _ready() -> void:
 	var cm := FxLayer.quads(2); comet = _mm(cm, "comet", COMET, 1)
@@ -13,6 +13,7 @@ func _ready() -> void:
 	var a := cm.surface_get_arrays(0); var u: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
 	for i in u.size(): u[i].x = 1.0 if u[i].x > 0.1 else 0.0
 	a[Mesh.ARRAY_TEX_UV2] = u; cm.clear_surfaces(); cm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); cb.resize(COMET * 20)
+	threat = _mm(cm, "comet", THREAT, 12); hb.resize(THREAT * 20)      # enemy shots are drawn last, over every effect of the hero's own
 	for m: Mesh in [_lay(FxLayer.crystal(6, 1.0, 0.45)), FxLayer.sword(), FxLayer.crescent()]: solids.append(_mm(m, "solid", SOLID, 0)); var b := PackedFloat32Array(); b.resize(SOLID * 20); sb.append(b)
 
 func _lay(m: ArrayMesh) -> ArrayMesh:   # crystals are modelled upright; projectiles fly along +Z
@@ -37,7 +38,7 @@ static func write(b: PackedFloat32Array, o: int, x: Vector3, y: Vector3, z: Vect
 
 func tick(dt: float) -> void:
 	var soft: float = 1.0 - 0.55 * game.fx.load_()      # the hero's own shots thin out as the picture fills; enemy shots never do
-	var en: Enemies = game.enemies; var gr: Ground = game.ground; var pl: Player = game.player; var pp := pl.pos; var n := 0; var ns := [0, 0, 0]; var out: Array[P] = []; hostile_n = 0
+	var en: Enemies = game.enemies; var gr: Ground = game.ground; var pl: Player = game.player; var pp := pl.pos; var n := 0; var hn := 0; var ns := [0, 0, 0]; var out: Array[P] = []; hostile_n = 0
 	for p in list:
 		if p.dead: _release(p); continue
 		p.age += dt
@@ -65,7 +66,7 @@ func tick(dt: float) -> void:
 			elif p.hostile: game.fx.play("im_dark", p.pos, 0.45, "hostile")
 		if p.hostile:
 			hostile_n += 1; var dx := p.pos.x - pp.x; var dz := p.pos.z - pp.z; var rr := p.rad + 0.34
-			if dx * dx + dz * dz < rr * rr:
+			if dx * dx + dz * dz < rr * rr and pl.air < 1.25:
 				if not pl.invuln(): pl.hurt(p.dmg, p.pos); p.dead = true; game.fx.play("im_dark", p.pos, 0.8, "hostile")
 			elif gr.blocked(Vector2(p.pos.x, p.pos.z), 0.0): p.dead = true; game.fx.play("im_dark", p.pos, 0.5, "hostile")
 		elif p.kind != FALL and not p.dead: _collide(p, en, dt)
@@ -77,12 +78,16 @@ func tick(dt: float) -> void:
 			var x := Vector3.UP.cross(f).normalized() if absf(f.y) < 0.98 else Vector3.RIGHT; var y := f.cross(x); var s := p.size * sc
 			if p.kind == BOOMERANG: x = x.rotated(Vector3.UP, p.age * 17.0); f = f.rotated(Vector3.UP, p.age * 17.0)
 			write(sb[p.solid], ns[p.solid] * 20, x * s, y * s, f * s, p.pos, p.ramp / 16.0, p.inten, 1.0, minf(1.0, (p.life - p.age) * 6.0) * (1.0 if p.hostile else soft), p.seed, float(p.solid), p.age, 0.0); ns[p.solid] += 1
-		if p.mode >= 0 and n < COMET:
-			var s := p.size * sc * (1.0 if p.solid < 0 else 0.62); var br := 1.15 if p.hostile else p.inten
-			write(cb, n * 20, Vector3(s, 0, 0), Vector3(0, s, 0), f * p.tail * minf(1.0, p.age * 7.0 + 0.1), p.pos, p.ramp / 16.0, br, 1.0, 1.0 if p.hostile else soft, p.seed, float(p.mode), p.age, 0.0); n += 1
+		if p.hostile and p.mode >= 0 and hn < THREAT:
+			var s := p.size * sc * 1.08; write(hb, hn * 20, Vector3(s, 0, 0), Vector3(0, s, 0), f * p.tail * minf(1.0, p.age * 7.0 + 0.1), p.pos, p.ramp / 16.0, 1.3, 1.0, 1.0, p.seed, float(p.mode), p.age, 0.0); hn += 1
+		elif not p.hostile and p.mode >= 0 and n < COMET:
+			var s := p.size * sc * (1.0 if p.solid < 0 else 0.62); var br := p.inten
+			write(cb, n * 20, Vector3(s, 0, 0), Vector3(0, s, 0), f * p.tail * minf(1.0, p.age * 7.0 + 0.1), p.pos, p.ramp / 16.0, br, 1.0, soft, p.seed, float(p.mode), p.age, 0.0); n += 1
 		if not p.rib.is_empty(): Vfx.feed(p.rib, p.pos)
 	list = out; comet.visible_instance_count = n
 	if n > 0: comet.buffer = cb
+	threat.visible_instance_count = hn
+	if hn > 0: threat.buffer = hb
 	for i in 3:
 		solids[i].visible_instance_count = ns[i]
 		if ns[i] > 0: solids[i].buffer = sb[i]

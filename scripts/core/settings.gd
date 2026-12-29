@@ -4,7 +4,7 @@ signal changed
 
 const PATH := "user://settings.cfg"
 const DEFAULTS := {
-	"pixel_size": 3, "dither": 0.45, "outline": 0.72, "bloom": 1.0, "particles": 1.0, "vfx_quality": 2, "proj_bright": 1.0,
+	"pixel_size": 3, "dither": 0.45, "outline": 0.72, "bloom": 1.0, "particles": 1.0, "vfx_quality": 2, "proj_bright": 1.0, "own_fx": 1.0,
 	"shake": 1.0, "fog": true, "shadows": 2, "damage_numbers": true, "fullscreen": false, "vsync": true,
 	"master": 0.9, "sfx": 0.85, "music": 0.7, "sensitivity": 1.0, "invert_y": false,
 }
@@ -35,6 +35,7 @@ func put(k: String, x: Variant) -> void:
 func apply() -> void:
 	RenderingServer.global_shader_parameter_set("px_size", _px())
 	RenderingServer.global_shader_parameter_set("fx_bright", float(v.proj_bright))
+	RenderingServer.global_shader_parameter_set("fx_own", float(v.own_fx))
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v.master, 0.0001)))
 	AudioServer.set_bus_volume_db(1, linear_to_db(maxf(v.sfx, 0.0001)))
 	AudioServer.set_bus_volume_db(2, linear_to_db(maxf(v.music, 0.0001)))
@@ -55,8 +56,8 @@ func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_SIZE_CHANGED: RenderingServer.global_shader_parameter_set("px_size", _px())
 
 func _inputs() -> void:
-	var keys := {"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "dodge": [KEY_SPACE, KEY_SHIFT], "pause": [KEY_ESCAPE], "stats": [KEY_TAB], "card1": [KEY_1], "card2": [KEY_2], "card3": [KEY_3], "reroll": [KEY_R]}
-	var pads := {"dodge": [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], "pause": [JOY_BUTTON_START], "stats": [JOY_BUTTON_BACK], "reroll": [JOY_BUTTON_Y]}
+	var keys := {"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "jump": [KEY_SPACE], "dodge": [KEY_SHIFT], "pause": [KEY_ESCAPE], "stats": [KEY_TAB], "card1": [KEY_1], "card2": [KEY_2], "card3": [KEY_3], "reroll": [KEY_R]}
+	var pads := {"jump": [JOY_BUTTON_A], "dodge": [JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER], "pause": [JOY_BUTTON_START], "stats": [JOY_BUTTON_BACK], "reroll": [JOY_BUTTON_Y]}
 	var axes := {"left": [JOY_AXIS_LEFT_X, -1], "right": [JOY_AXIS_LEFT_X, 1], "up": [JOY_AXIS_LEFT_Y, -1], "down": [JOY_AXIS_LEFT_Y, 1], "look_left": [JOY_AXIS_RIGHT_X, -1], "look_right": [JOY_AXIS_RIGHT_X, 1], "look_up": [JOY_AXIS_RIGHT_Y, -1], "look_down": [JOY_AXIS_RIGHT_Y, 1]}
 	for a in keys.keys() + axes.keys():
 		if not InputMap.has_action(a): InputMap.add_action(a, 0.2)

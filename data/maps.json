@@ -1,5 +1,5 @@
 [
-  {"id": "forgotten_kingdom", "name": "The Forgotten Kingdom", "sub": "First of Four", "script": "res://scripts/maps/forgotten_kingdom.gd", "music": "map1", "duration": 600, "boss": "hollow_king", "ready": true,
+  {"id": "forgotten_kingdom", "name": "The Forgotten Kingdom", "sub": "First of Four", "script": "res://scripts/maps/forgotten_kingdom.gd", "music": "map1", "duration": 420, "boss": "hollow_king", "ready": true,
    "foes": ["levy", "skeleton", "hound", "gloamwing", "chanter", "knight", "brute"], "scale": {"hp": 1.0, "dmg": 1.0, "spd": 1.0},
    "road": ["The bell lies where it fell.", "Past the last grave the paving stops, and something has been walking on the other side of it."],
    "waves": [
@@ -22,7 +22,7 @@
     {"t": 420, "type": "pack", "who": "knight", "n": 8, "say": "The king's own guard"}, {"t": 455, "type": "elite", "who": "brute", "say": "The mausoleum walks"}, {"t": 490, "type": "swarm", "who": "gloamwing", "n": 46}, {"t": 515, "type": "elite", "who": "chanter"},
     {"t": 540, "type": "ring", "who": "skeleton", "n": 70, "say": "The bell tolls for you"}, {"t": 570, "type": "elite", "who": "knight"}
    ]},
-  {"id": "cursed_forest", "name": "The Cursed Forest", "sub": "Second of Four", "script": "res://scripts/maps/cursed_forest.gd", "music": "map2", "duration": 600, "boss": "mother_of_thorns", "ready": true,
+  {"id": "cursed_forest", "name": "The Cursed Forest", "sub": "Second of Four", "script": "res://scripts/maps/cursed_forest.gd", "music": "map2", "duration": 420, "boss": "mother_of_thorns", "ready": true,
    "foes": ["briarling", "woodsman", "sporecap", "stag", "moth", "hexen", "oldgrowth"], "scale": {"hp": 21.0, "grow": 0.5, "dmg": 1.95, "spd": 1.12}, "affixes": ["thorned", "thorned"],
    "hint": "Red thorns wound. Green pods burst for you.",
    "road": ["The roots let go of the graves, one by one.", "Beyond the last tree there is no green at all, only heat, and ash coming down like snow."],
@@ -47,7 +47,7 @@
     {"t": 455, "type": "swarm", "who": "moth", "n": 52}, {"t": 490, "type": "elite", "who": "hexen"}, {"t": 515, "type": "spawn", "who": "oldgrowth", "n": 3, "say": "The treeline is closer than it was"},
     {"t": 545, "type": "ring", "who": "woodsman", "n": 74, "say": "Her eyes are open"}, {"t": 575, "type": "elite", "who": "stag"}
    ]},
-  {"id": "ashen_wasteland", "name": "The Ashen Wasteland", "sub": "Third of Four", "script": "res://scripts/maps/ashen_wasteland.gd", "music": "map3", "duration": 600, "boss": "ashen_colossus", "ready": true,
+  {"id": "ashen_wasteland", "name": "The Ashen Wasteland", "sub": "Third of Four", "script": "res://scripts/maps/ashen_wasteland.gd", "music": "map3", "duration": 420, "boss": "ashen_colossus", "ready": true,
    "foes": ["cinderling", "stakebound", "ashkite", "lamprey", "stoker", "ladler", "crucible"], "scale": {"hp": 300.0, "grow": 0.32, "dmg": 3.4, "spd": 1.22}, "wind": 9.0, "affixes": ["molten", "molten"],
    "hint": "When the cracks redden, step off them. Blue bells put fires out.",
    "road": ["The hill lies down in its lake, and the lake goes out.", "Past it the ground simply stops. There is a stair. It does not seem to be attached to anything."],
@@ -72,7 +72,7 @@
     {"t": 465, "type": "ring", "who": "stakebound", "n": 80}, {"t": 495, "type": "elite", "who": "ladler"}, {"t": 520, "type": "spawn", "who": "crucible", "n": 3, "say": "They are carrying metal to the lake"},
     {"t": 548, "type": "ring", "who": "cinderling", "n": 90, "say": "The hill has opened its eyes"}, {"t": 575, "type": "elite", "who": "stoker"}
    ]},
-  {"id": "ancient_abyss", "name": "The Ancient Abyss", "sub": "Last of Four", "script": "res://scripts/maps/ancient_abyss.gd", "music": "map4", "duration": 600, "boss": "god_beneath", "ready": true,
+  {"id": "ancient_abyss", "name": "The Ancient Abyss", "sub": "Last of Four", "script": "res://scripts/maps/ancient_abyss.gd", "music": "map4", "duration": 420, "boss": "god_beneath", "ready": true,
    "foes": ["nulling", "saint", "starwheel", "ocule", "folded", "cantor", "warden"], "scale": {"hp": 1500.0, "grow": 0.30, "dmg": 4.7, "spd": 1.28}, "wind": 2.0, "affixes": ["hollow", "hollow"],
    "hint": "Red floor is about to be gone. Stay by a blue lamp.",
    "road": ["The eye shuts.", "There is no fifth bell. There is a morning, and nobody has used it yet."],

@@ -2,7 +2,7 @@ class_name Hud extends Control
 var game: Node; var stats_open := false; var cards: Cards; var bt := 0.0; var t := 0.0; var toasts: Array[Dictionary] = []; var ban := {}; var gains: Array[Dictionary] = []; var hp_g := 1.0; var xp_k := 0.0; var boss_n := ""; var boss_s := ""; var boss_k := 0.0; var boss_g := 1.0; var boss_a := 0.0; var boss_t := 0.0; var lvl_f := 0.0; var last_lv := 1; var kill_f := 0.0; var last_k := 0; var pmenu: MenuList; var sett: SettingsPanel; var end: Control; var paused := false
 func _ready() -> void:
 	Kit.init(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; cards = Cards.new(); cards.game = game; add_child(cards)
-	pmenu = MenuList.new(); pmenu.visible = false; add_child(pmenu); var L: Array[Dictionary] = [{"text": "Return to the fight", "cb": func() -> void: game.pause_game(false)}, {"text": "Settings", "cb": _settings}, {"text": "Abandon the oath", "cb": func() -> void: game.get_tree().change_scene_to_file("res://scenes/main_menu.tscn")}]; pmenu.setup(L, 1)
+	pmenu = MenuList.new(); pmenu.visible = false; add_child(pmenu); var L: Array[Dictionary] = [{"text": "Return to the fight", "cb": func() -> void: game.pause_game(false)}, {"text": "Settings", "cb": _settings}, {"text": "Save and leave", "cb": func() -> void: game.save_run(); game.get_tree().change_scene_to_file("res://scenes/main_menu.tscn")}, {"text": "Abandon the oath", "cb": func() -> void: SaveData.drop_run(); game.get_tree().change_scene_to_file("res://scenes/main_menu.tscn")}]; pmenu.setup(L, 1)
 	sett = SettingsPanel.new(); sett.visible = false; add_child(sett); sett.closed.connect(func() -> void: sett.visible = false; pmenu.on = true)
 func _settings() -> void: sett.visible = true; pmenu.on = false
 func toast(s: String, el := "steel") -> void: toasts.append({"s": s, "c": Kit.EL.get(el, Kit.PALE), "t": 0.0}); if toasts.size() > 3: toasts.pop_front()
@@ -81,7 +81,7 @@ func _draw() -> void:
 	_banner(W, H)
 	if stats_open or paused: _stats(W, H)
 	if pl.dead: var a := clampf((3.2 - game.over_t) * 0.7, 0.0, 1.0); draw_rect(Rect2(0, H * 0.5 - 46, W, 92), Color(0.02, 0, 0.01, 0.75 * a)); Kit.text(self, Kit.title, Vector2(W * 0.5, H * 0.5 - 34), "The Oath Is Broken", Color("#c8242c", a), 1)
-	if paused: draw_rect(Rect2(W * 0.5 - 170, H * 0.5 - 96, 340, 190), Color(0.03, 0.02, 0.04, 0.9)); Kit.frame(self, Rect2(W * 0.5 - 170, H * 0.5 - 96, 340, 190), Kit.GOLD); Kit.text(self, Kit.head, Vector2(W * 0.5, H * 0.5 - 82), "A held breath", Kit.PALE, 1); Kit.rule(self, Vector2(W * 0.5, H * 0.5 - 42), 260)
+	if paused: draw_rect(Rect2(W * 0.5 - 170, H * 0.5 - 96, 340, 224), Color(0.03, 0.02, 0.04, 0.9)); Kit.frame(self, Rect2(W * 0.5 - 170, H * 0.5 - 96, 340, 224), Kit.GOLD); Kit.text(self, Kit.head, Vector2(W * 0.5, H * 0.5 - 82), "A held breath", Kit.PALE, 1); Kit.rule(self, Vector2(W * 0.5, H * 0.5 - 42), 260)
 func _banner(W: float, H: float) -> void:
 	if ban.is_empty() or cards.visible or paused or game.player.dead: return
 	var a := clampf(ban.t * 2.5, 0.0, 1.0) * clampf((4.2 - ban.t) * 1.6, 0.0, 1.0); var y := H * (0.24 if ban.has("i") else 0.27); var c: Color = ban.get("c", Kit.GOLD); for q in 0 if ban.has("i") else 24: draw_rect(Rect2(0, y - 24 + q * 5, W, 5), Color(0.02, 0.01, 0.03, 0.5 * a * sin(PI * (q + 0.5) / 24.0)))

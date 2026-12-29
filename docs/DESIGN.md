@@ -7,11 +7,11 @@
 A king refused to die, and the crown he wore went on ruling without him. You are **the Oathless**, the
 last knight released from his service, walking back in to take the crown off.
 
-**Moment to moment** — move, dodge through telegraphs, aim your facing at the densest pack; weapons fire themselves.
+**Moment to moment** — move, jump what hugs the ground, dodge through telegraphs, aim your facing at the densest pack; weapons fire themselves.
 **Every 10–25 s** — level up, the world stops, choose one of three cards.
 **Every 60–90 s** — an elite or a wave event breaks the rhythm.
-**Every 10 min** — the map's lord arrives. Kill it to move on.
-**Run** — four maps, 40 minutes, one life.
+**Every 7 min** — the map's lord arrives. Kill it to move on.
+**Run** — four maps, about 28 minutes plus bosses, one life, saved as you go.
 
 Three pillars, used to settle arguments:
 
@@ -89,7 +89,17 @@ Decisions that matter:
 ## 5. Movement and camera
 
 Third-person orbit camera (mouse or right stick), 14 m back, pitch 24°–68°, look-ahead and soft follow, zoom on wheel.
-Run 7.2 m/s with fast acceleration; dodge 0.42 s roll with 0.34 s of invulnerability, 1.5 s cooldown.
+Run 7.2 m/s with fast acceleration; dodge 0.42 s roll with 0.34 s of invulnerability, 1.5 s cooldown (1.05 s for the Magpie).
+Jump: 12.6 m/s up, 35 m/s² down, so 2.3 m high and 0.72 s long, with full steering in the air. Each low hazard states the
+height that clears it. Circles and cones ignore height: the jump answers sweeps and lines, the dodge answers the rest.
+
+**Heroes** live in `data/characters.json`: model, colours, starting weapon, stats and one trait each.
+
+**Pace.** Waves, events and enemy strength are written against a ten-minute page (`Game.clock()`); a map lasts `duration`
+seconds and the page is read faster. Experience is scaled by the same factor, so a shorter map gives the same levels.
+
+**Saving.** `Game.pack()` is the whole run as JSON, written to `user://run.json`. The field is not saved: a run resumes at
+its time with an empty map and three safe seconds, a boss fight at the boss's entrance.
 
 ## 6. Combat
 
@@ -116,11 +126,11 @@ characters and ruins (Blender Python → glTF), textures and normal maps, fonts,
 1. **Vertical slice** — Forgotten Kingdom, hero, seven enemies, weapons, evolutions, the Hollow King, HUD, audio.
 2. Quality gate: the slice is judged before any other map begins (brief §17). Passed on 2026-12-28.
 3. **Built** — Cursed Forest + Mother of Thorns, and the crossing between maps. 4. **Built** — Ashen Wasteland + Ashen Colossus. 5. Ancient Abyss + God Beneath.
-6. Full 40-minute balance, more characters, performance pass on lower-end hardware.
+6. Full-run balance, performance pass on lower-end hardware.
 
 ## Map two: The Cursed Forest
 
-*Second of Four. Ten minutes. High.*
+*Second of Four. Seven minutes. High.*
 
 **Premise.** The kingdom buried its dead at the edge of the wood until the wood began to answer. Something in the
 middle of it took every grave as a child. It has been holding its breath in plain sight since you walked in.
@@ -171,7 +181,7 @@ Every map has its own ten-minute clock and its own enemy scale in `data/maps.jso
 
 ## Map three: The Ashen Wasteland
 
-*Third of Four. Ten minutes. Very high.*
+*Third of Four. Seven minutes. Very high.*
 
 **Premise.** When the graves were full and the wood stopped giving them back, the kingdom built kilns. It burned its
 dead by the thousand, and because the fires were already lit, it cast its bells in them. The bells came out wrong. So
@@ -219,7 +229,7 @@ cold is on your side.** Molten yellow is kept well away from the red that telegr
 the lake, fourteen metres above it, and never sets foot in the arena: it wades round the north shore and reaches in.
 Its hands can be hurt where they land, and hurting them hurts it more. That is the whole fight: go where the fist is
 about to be, leave, come back.
-- *Entrance*: the hill you have been walking toward for ten minutes lifts its head.
+- *Entrance*: the hill you have been walking toward for the whole map lifts its head.
 - *Phase one, The Weight*: a fist that stays where it fell, a palm that sweeps a third of the shore, both fists together
   with waves running out from them, spat fire in fans, stones thrown off its back.
 - *Phase two, The Crack*: the crust splits. It breathes a line of fire across the arena; the arena's own seams open; geysers come up in
@@ -231,7 +241,7 @@ about to be, leave, come back.
 
 ## Map four: The Ancient Abyss
 
-*Last of Four. Ten minutes. Extreme. There is no fifth.*
+*Last of Four. Seven minutes. Extreme. There is no fifth.*
 
 **Premise.** The bells were never for the dead. They were a lid. Under the kingdom, under the wood, under the fire there is a
 drowned heaven, and in it the thing the first people were so careful to keep asleep. You have silenced three bells.
@@ -274,7 +284,7 @@ over: red marks and red light hurt, green heals, blue keeps you.** Holes in the 
 
 **The God Beneath.** The King was a duel, the Mother a place, the Colossus a size. This one is **the floor, the sky and the
 light**. Four phases, and the arena is different in each.
-- *Entrance*: the pavement falls away until one disc is left, and what was under the floor for ten minutes comes up past it.
+- *Entrance*: the pavement falls away until one disc is left, and what was under the floor for the whole map comes up past it.
 - *Phase one, The Mask*: it leans over the rim. Hands come up through the stone, five fingers of light rake the disc, the
   halo spins bolts, and it dives, passes underneath, and breaches where you are standing.
 - *Phase two, The Halo*: the disc is eight wedges now and they come and go. Undertow, rings with one gap, a turning blade of light.

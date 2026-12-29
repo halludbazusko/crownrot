@@ -6,6 +6,7 @@ third-party licences to track.
 | Asset | Made by | Needs |
 |---|---|---|
 | Hero, map one's seven enemies, the Hollow King: models, rigs, animations | `tools/blender/charlib.py`, `characters.py` | Blender 5.3 |
+| The Lamplighter and the Magpie: models, rigs, animations | `tools/blender/heroes.py` (run by `tools/build_heroes.sh`) | Blender 5.3 |
 | Forest creatures and the Mother of Thorns: models, rigs, animations | `tools/blender/forest_creatures.py` (run by `tools/build_forest_creatures.sh`) | Blender 5.3 |
 | Wasteland creatures and the Ashen Colossus: models, rigs, animations | `tools/blender/waste_creatures.py` (run by `tools/build_waste_creatures.sh`) | Blender 5.3 |
 | Abyss creatures, the God Beneath and the face under the floor | `tools/blender/abyss_creatures.py` (run by `tools/build_abyss_creatures.sh`) | Blender 5.3 |
@@ -18,6 +19,7 @@ third-party licences to track.
 | Weapon, relic, boon and synergy icons | `tools/make_icons.py` | Python, Pillow |
 | Bestiary portraits | `scenes/portraits.tscn`, rendered from the game's own models | Godot |
 | Sound effects, map one and menu music | `tools/make_audio.py` | Python, NumPy |
+| Jump and landing sounds | `tools/make_audio_heroes.py` | Python, NumPy |
 | Forest sounds, forest and Mother of Thorns music | `tools/make_audio_forest.py` | Python, NumPy |
 | Wasteland sounds, wasteland and Colossus music | `tools/make_audio_wasteland.py` | Python, NumPy |
 | Abyss sounds, abyss, God Beneath and ending music | `tools/make_audio_abyss.py` | Python, NumPy |

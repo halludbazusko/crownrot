@@ -193,8 +193,8 @@ func shun(pp: Vector3) -> Vector3:
 var pour_t := 0.0      # set by the Colossus: how long until the lake comes over the shore
 
 func _fallout(t: float) -> void:
-	var pp: Vector3 = game.player.pos; var k := clampf(t / 600.0, 0.0, 1.0); var q := randf(); var a := randf() * TAU; var dmg: float = 24.0 * game.enemies.dmg_scale; var f := Vector3(cos(a), 0, sin(a)); var life := 5.0 + 3.0 * k
-	if q < 0.4 or t < 90.0:            # a walk of stones that follows you
+	var pp: Vector3 = game.player.pos; var k: float = game.prog(); var q := randf(); var a := randf() * TAU; var dmg: float = 24.0 * game.enemies.dmg_scale; var f := Vector3(cos(a), 0, sin(a)); var life := 5.0 + 3.0 * k
+	if q < 0.4 or k < 0.15:            # a walk of stones that follows you
 		for i in 4 + int(k * 6.0): game.later(i * 0.34, func() -> void: var P: Player = game.player; lob(Vector3.INF, P.pos + P.vel * (0.6 if i % 2 else 0.1) + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), 2.1, 1.25, dmg, life, 1.2))
 	elif q < 0.7:                      # a carpet with gaps
 		for i in range(-2, 3): for j in range(-2, 3): if (i + j) % 2 == 0: lob(Vector3.INF, pp + f * i * 4.4 + f.cross(Vector3.UP) * j * 4.4, 2.2, 1.5 + randf() * 0.35, dmg, life * 0.7, 1.2)
@@ -202,12 +202,13 @@ func _fallout(t: float) -> void:
 		for r in 2: for i in 9 - r * 3: var b := i * TAU / (9 - r * 3) + a + r; game.later(r * 0.7, lob.bind(Vector3.INF, pp + Vector3(cos(b), 0, sin(b)) * (7.5 - r * 4.4), 2.0, 1.4, dmg, life * 0.8, 1.1))
 	Sfx.play("hill_groan", 1.0, -6)
 
+func resume(t: float) -> void: tide_next = maxf(tide_next, t + 9.0); fall_next = maxf(fall_next, t + 15.0)
 func tick(g: Node, dt: float) -> void:
 	var pl: Player = g.player; var pp := pl.pos; var t: float = g.st.time; bite -= dt; sear -= dt; pl.slow = 1.0; heat = move_toward(heat, 0.0, dt * 0.35); lake_mat.set_shader_parameter("heat", heat)
 	if cooling: dead_lake = minf(1.0, dead_lake + dt * 0.16); lake_mat.set_shader_parameter("dead", dead_lake)
 	if not g.boss_on and not pl.dead and pl.control:
-		if t > tide_next and tide_state == 0: call_tide(); tide_next = t + lerpf(23.0, 12.5, clampf(t / 600.0, 0.0, 1.0)) * randf_range(0.9, 1.1)
-		if t > fall_next: fall_next = t + lerpf(24.0, 10.0, clampf(t / 600.0, 0.0, 1.0)) * randf_range(0.85, 1.15); _fallout(t)
+		if t > tide_next and tide_state == 0: call_tide(); tide_next = t + lerpf(23.0, 12.5, float(g.prog())) * randf_range(0.9, 1.1)
+		if t > fall_next: fall_next = t + lerpf(24.0, 10.0, float(g.prog())) * randf_range(0.85, 1.15); _fallout(t)
 	_tide(g, pl, dt); _stones(g, dt); _bells(g, pl, dt)
 	# standing in metal
 	var burn_ := metal(pp.x, pp.z) > WET; var keep: Array[Dictionary] = []
@@ -215,7 +216,7 @@ func tick(g: Node, dt: float) -> void:
 		p.t += dt; if p.t < p.life: keep.append(p)
 		if p.t > 0.25 and p.t < p.life - 0.7 and Vector2(pp.x - p.p.x, pp.z - p.p.z).length() < p.r * 0.86: burn_ = true
 	pools = keep
-	if burn_ and pl.dodge_t <= 0.0 and not is_cold(pp): pl.slow = 0.6; if bite <= 0.0: bite = 0.6; fx.play("im_fire", pp + Vector3.UP * 0.3, 1.3, "hostile"); pl.hurt(10.0 * g.enemies.dmg_scale, pp - pl.vel)
+	if burn_ and not pl.lifted() and not is_cold(pp): pl.slow = 0.6; if bite <= 0.0: bite = 0.6; fx.play("im_fire", pp + Vector3.UP * 0.3, 1.3, "hostile"); pl.hurt(10.0 * g.enemies.dmg_scale, pp - pl.vel)
 	smoke_t -= dt
 	if smoke_t <= 0.0: smoke_t = 0.35; var s: Vector3 = smokes.pick_random(); fx.L.smoke.put(Transform3D(Basis.from_scale(Vector3.ONE * (2.6 if s.y < 16 else 6.0)), s), Color(9 / 16.0, 0.9, 1.0, 0.7), Color(fx.now, 5.0, randf() * 40.0, 1.0))
 	# the arena
@@ -236,7 +237,7 @@ func _tide(g: Node, pl: Player, dt: float) -> void:
 		elif tide_state == 2:
 			if tide >= surge_len: tide_state = 0; tide = 0.0
 			elif tide < surge_len - 0.5:
-				if seam(pl.pos.x, pl.pos.z) > OPEN and not pl.invuln() and not is_cold(pl.pos): pl.hurt(26.0 * g.enemies.dmg_scale, pl.pos - pl.vel - Vector3(0.01, 0, 0))
+				if seam(pl.pos.x, pl.pos.z) > OPEN and not pl.invuln() and not pl.lifted() and not is_cold(pl.pos): pl.hurt(26.0 * g.enemies.dmg_scale, pl.pos - pl.vel - Vector3(0.01, 0, 0))
 				if sear <= 0.0:
 					sear = 0.25
 					for e: Enemies.E in g.enemies.list:

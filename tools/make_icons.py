@@ -105,6 +105,8 @@ def event_horizon(i): i.fill(lambda x, y: ((x - 16) / 15.5) ** 2 + ((y - 16) / 5
 @icon
 def soulskulls(i): i.flame(16, 30, 28, 26, 'dark'); return i.skull(16, 16, 7.6)
 @icon
+def black_moon(i): i.circ(16, 16, 14.5, 'dark', 12.6); i.fill(lambda x, y: math.hypot(x - 16, y - 16) < 12.2 and math.hypot(x - 20.5, y - 13) > 9.6, 'dark', lambda x, y: 1.15 - (x + y) / 60); i.fill(lambda x, y: math.hypot(x - 20.5, y - 13) < 5.4 and math.hypot(x - 23, y - 11) > 4.6, 'hostile', lambda x, y: .8); return i.star(9, 23, 4, 'arcane')
+@icon
 def gloomsickle(i): i.fill(lambda x, y: math.hypot(x - 16, y - 16) < 14 and math.hypot(x - 21.5, y - 20) > 11.5, 'dark', lambda x, y: 1.1 - (x + y) / 44); return i.circ(24, 24, 1.8, 'dark')
 @icon
 def judgement(i): i.fill(lambda x, y: abs(x - 16) < 3 + y * .12, 'holy', lambda x, y: 1.1 - abs(x - 16) / 8); return i.fill(lambda x, y: .8 < ((x - 16) / 13) ** 2 + ((y - 26) / 4) ** 2 < 1.5 and y < 31.5, 'holy')

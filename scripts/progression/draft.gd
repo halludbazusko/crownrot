@@ -18,7 +18,7 @@ static func roll_rarity(fortune: float, floor_ := 0) -> int:
 
 ## floor_ > 0 is a bequest: every card is at least that rare.
 static func build(game: Node, floor_ := 0) -> Array[Dictionary]:
-	var st: RunStats = game.st; var ws: Weapons = game.weapons; var T: Dictionary = DB.tuning; var pool: Array[Dictionary] = []; var out: Array[Dictionary] = []; var map_luck: float = st.fortune + (minf(st.time / 600.0, 1.0) + game.map_i) * 0.5
+	var st: RunStats = game.st; var ws: Weapons = game.weapons; var T: Dictionary = DB.tuning; var pool: Array[Dictionary] = []; var out: Array[Dictionary] = []; var map_luck: float = st.fortune + (game.prog() + game.map_i) * 0.5
 	for w in ws.owned:
 		var evo: String = w.d.get("evo", "")
 		if evo != "" and w.level >= T.evolve_level and st.relics.has(w.d.partner): out.append({"type": "evolve", "id": evo, "from": w.id, "rarity": 5})

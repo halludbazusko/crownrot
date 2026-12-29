@@ -163,7 +163,7 @@ func _blade_tick(dt: float) -> void:
 	for i in blade.n:
 		var f := Vector3(sin(blade.a + i * TAU / blade.n), 0, cos(blade.a + i * TAU / blade.n))
 		if blade.tr <= 0.0: game.fx.ray(C + f * r0 + Vector3.UP * 1.0, C + f * R + Vector3.UP * 1.0, 1.15, "hostile", 0.12, 0.42); var p := C + f * randf_range(r0, R); game.fx.play("im_fire", game.ground_at(p) + Vector3.UP * 0.3, 1.5, "hostile")
-		if blade.hit <= 0.0 and P.dot(f) > r0 and P.dot(f) < R and absf(P.cross(f).y) < 0.75 and not game.player.invuln(): blade.hit = 0.6; game.player.hurt(dmg(0.8), C)
+		if blade.hit <= 0.0 and P.dot(f) > r0 and P.dot(f) < R and absf(P.cross(f).y) < 0.75 and not game.player.invuln() and game.player.air < 1.0: blade.hit = 0.6; game.player.hurt(dmg(0.8), C)
 	if blade.tr <= 0.0: blade.tr = 0.045
 	if hiss <= 0.0: hiss = 2.2; Sfx.play("blade", 1.0, -3)
 	if blade.t >= blade.T: blade = {}

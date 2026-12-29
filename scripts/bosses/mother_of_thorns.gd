@@ -158,7 +158,7 @@ func _dive(to: Vector3, then: Callable) -> void:
 func _clock() -> void:
 	if pos.distance_to(home) > 1.5: _dive(home, _clock); return
 	turn = 0.0; var n := 3; arm_a = atan2(dir_to().x, dir_to().z) + TAU / 6.0
-	_play("call", 1.0, [[12 * F, func() -> void: Sfx.at("telegraph", pos, 0.7); game.toast("Walk with it, or roll through it", "hostile"); for i in n: game.fx.tele_lane(pos, arm_a + i * TAU / n, 2.2, game.ground.bound, 1.5)],
+	_play("call", 1.0, [[12 * F, func() -> void: Sfx.at("telegraph", pos, 0.7); game.toast("Walk with it, or jump over it", "hostile"); for i in n: game.fx.tele_lane(pos, arm_a + i * TAU / n, 2.2, game.ground.bound, 1.5)],
 		[57 * F, func() -> void: arm_n = n; arm_t = 0.0; arm_w = 0.0; Sfx.play("thorn_burst", 0.6, 6); Sfx.play("root_rumble", 0.7, 3); game.rig.shake(0.6)]], func() -> void:
 		state = "hold"; t = 0.0; ap.play("hold", 0.2); ev = []
 		for i in 5: ev.append([1.2 + i * 1.6, func() -> void: game.world.roots(game.player.pos, 1.7, 0.95, e.d.dmg * 0.7)])
@@ -171,7 +171,7 @@ func _arms(dt: float) -> void:
 		while q < R and c < 64:
 			var p: Vector3 = game.ground_at(pos + f * q); arms.set_instance_transform(c, Transform3D(Basis(Vector3.UP, a + sin(q * 3.0) * 0.6) * Basis.from_scale(Vector3(0.85, (0.9 + 0.25 * sin(q * 2.0 + game.now * 3.0)) * maxf(up, 0.02), 0.95)), p - Vector3.UP * (1.0 - up) * 0.8)); c += 1; q += 1.15
 		var w: Vector3 = game.player.pos - pos; w.y = 0; var al := w.dot(f)
-		if up > 0.8 and al > 2.5 and absf(w.cross(f).y) < 0.95 and arm_hit <= 0.0 and not game.player.invuln(): arm_hit = 0.5; game.player.hurt(e.d.dmg * 0.75, game.player.pos - f.cross(Vector3.UP) * signf(arm_w))
+		if up > 0.8 and al > 2.5 and absf(w.cross(f).y) < 0.95 and arm_hit <= 0.0 and not game.player.invuln() and game.player.air < 0.9: arm_hit = 0.5; game.player.hurt(e.d.dmg * 0.75, game.player.pos - f.cross(Vector3.UP) * signf(arm_w))
 	arms.visible_instance_count = c
 	if arm_t > 10.2 or (e and e.hp <= 0.0): arm_n = 0
 

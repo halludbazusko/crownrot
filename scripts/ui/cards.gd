@@ -30,7 +30,7 @@ func _input(e: InputEvent) -> void:
 	elif e.is_action_pressed("card2"): pick(1)
 	elif e.is_action_pressed("card3"): pick(2)
 	elif e.is_action_pressed("reroll"): reroll()
-	elif Kit.accept(e): pick(sel)
+	elif Kit.accept(e): if t > 0.9: pick(sel)      # the same key jumps, and the hand is often still on it
 	else: return
 	get_viewport().set_input_as_handled()
 func tick(dt: float) -> void:

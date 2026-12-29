@@ -2,21 +2,52 @@ extends Node3D
 ## One run. Owns the systems, their update order, and the flow between combat, choices, boss and end.
 enum { PLAY, DRAFT, PAUSED, OVER, TRAVEL }
 var state := PLAY; var st := RunStats.new(); var map: Dictionary; var world: Node3D; var ground: Ground; var fx: Vfx; var rig: CameraRig; var player: Player; var enemies: Enemies; var shots: Projectiles; var weapons: Weapons; var pickups: Pickups; var numbers: Numbers; var director := Director.new(); var hud: Hud; var boss: Node3D
-var tasks: Array[Dictionary] = []; var now := 0.0; var stop := 0.0; var pending := 0; var boss_on := false; var over_t := -1.0; var won := false; var hurt_log := 0.0; var bot_ang := 0.0; var bot_log := 0.0; var flames: MultiMesh; var amb: Array[AudioStreamPlayer] = []; var dodge_req := false; var prof := {}
+var tasks: Array[Dictionary] = []; var now := 0.0; var stop := 0.0; var pending := 0; var boss_on := false; var over_t := -1.0; var won := false; var hurt_log := 0.0; var bot_ang := 0.0; var bot_log := 0.0; var flames: MultiMesh; var amb: Array[AudioStreamPlayer] = []; var dodge_req := false; var jump_req := false; var hero: Dictionary; var saved := {}; var prof := {}
 var map_i := 0; var sleeper: BossBase; var curtain: Curtain; var bequest := false; var leaving := 0.0; var arrive := 0.0; var props: Array[Node] = []; var warm: Array = []; var warm_names: Array[String] = []
 
 func _ready() -> void:
-	st.setup(DB.characters.oathless); rig = CameraRig.new(); add_child(rig)
+	saved = SaveData.take_run(); hero = DB.characters[saved.hero if not saved.is_empty() else SaveData.hero()]; st.setup(hero); rig = CameraRig.new(); add_child(rig)
 	var gl := CanvasLayer.new(); gl.layer = 1; add_child(gl); var g := ColorRect.new(); g.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); g.mouse_filter = Control.MOUSE_FILTER_IGNORE; g.material = Assets.shader_mat("res://shaders/post_processing/grade.gdshader"); gl.add_child(g)
 	fx = Vfx.new(); fx.rig = rig; fx.grade = g.material; add_child(fx)
 	player = Player.new(); player.game = self; add_child(player); player.hp = st.maxhp
 	enemies = Enemies.new(); enemies.game = self; add_child(enemies); shots = Projectiles.new(); shots.game = self; add_child(shots); weapons = Weapons.new(); weapons.game = self; add_child(weapons); pickups = Pickups.new(); pickups.game = self; add_child(pickups)
 	var ul := CanvasLayer.new(); ul.layer = 5; add_child(ul); numbers = Numbers.new(); numbers.game = self; ul.add_child(numbers); hud = Hud.new(); hud.game = self; ul.add_child(hud); curtain = Curtain.new(); ul.add_child(curtain)
-	_enter(int(Probe.sets.get("map", 0)) if Probe.on else 0); weapons.give(DB.characters.oathless.weapon); SaveData.discover(DB.characters.oathless.weapon)
+	_enter(int(saved.map) if not saved.is_empty() else int(Probe.sets.get("map", 0)) if Probe.on else 0)
+	if saved.is_empty(): SaveData.drop_run(); later(4.6, func() -> void: hud.toast("Space leaps over it. Shift rolls through it.", "holy")); weapons.give(hero.weapon); SaveData.discover(hero.weapon)
+	else: _resume()
 	rig.dist = 24.0; Sfx.play("bell_toll", 0.8); hud.banner(map.name, map.sub); if not Probe.on: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	probe_setup()
 
+# ---------------------------------------------------------------- the run on disk
+## Everything a run is made of. Written after every choice, at every crossing and on leaving; removed when the run ends.
+func pack() -> Dictionary:
+	var W := []; for w in weapons.owned: W.append([w.id, w.level, w.m, w.total])
+	return {"hero": SaveData.hero_id(hero), "map": map_i, "time": st.time, "past": st.past, "level": st.level, "xp": st.xp, "kills": st.kills, "damage": st.damage, "bells": st.bells, "best_hit": st.best_hit, "hp": player.hp, "second": player.second, "rerolls": hud.cards.rerolls,
+		"pending": pending + int(state == DRAFT), "bequest": bequest, "proc": weapons.proc.total, "relics": st.relics, "vows": st.vows, "boons": st.boons, "weapons": W}
+func unpack(b: Dictionary) -> void:
+	st.level = int(b.level); st.relics = b.relics; st.vows = b.get("vows", {}); for q: Dictionary in [st.relics, st.vows]: for k in q: q[k].n = int(q[k].n)
+	weapons.owned.clear()
+	for w: Array in b.weapons: weapons.give(w[0]); var o: Weapons.W = weapons.owned[-1]; o.level = int(w[1]); o.m = w[2]; o.total = float(w[3]) if w.size() > 3 else 0.0
+	for id: String in b.boons: st.boons[id] = true; weapons.on_boon(id)
+	st.fold(); player.hp = st.maxhp
+func save_run() -> void:
+	if player.dead: SaveData.drop_run(); return      # leaving while falling over is still dying
+	if state == OVER or player.dead or st.won or over_t > 0.0 or (Probe.on and not Probe.sets.has("keep")): return
+	var b := pack()
+	if boss_on and boss and boss.done or state == TRAVEL:      # the lord of this map is down: the next one is where the run continues
+		if map_i + 1 >= DB.maps.size(): return
+		b.map = map_i + 1; b.past = st.past + st.time; b.time = 0.0
+		if state != TRAVEL and not bequest and leaving <= 0.0: b.bequest = true; b.pending += 1
+	elif boss_on: b.time = float(map.duration) - 4.0
+	SaveData.keep_run(b)
+func _resume() -> void:
+	unpack(saved); st.xp = saved.xp; st.kills = int(saved.kills); st.damage = saved.damage; st.bells = int(saved.bells); st.best_hit = saved.best_hit; st.past = saved.past; st.time = saved.time; player.hp = clampf(saved.hp, 1.0, st.maxhp); player.second = saved.second; hud.cards.rerolls = int(saved.rerolls); weapons.proc.total = saved.proc
+	pending = int(saved.pending); bequest = saved.bequest; enemies.kills = st.kills; director.skip(); world.resume(st.time); player.inv = 3.0; weapons.check_synergies(); hud.queue.clear(); hud.ban = {}; hud.last_lv = st.level
+
 # ---------------------------------------------------------------- maps
+## The waves are written against a ten-minute map; a map lasts `duration` seconds. clock() is the time on the written page.
+func clock() -> float: return st.time * 600.0 / float(map.duration)
+func prog() -> float: return clampf(st.time / float(map.duration), 0.0, 1.0)
 ## Build a map and hand every system over to it. The hero, the arsenal and the score carry across.
 func _enter(i: int) -> void:
 	if world: remove_child(world); world.queue_free()
@@ -51,6 +82,7 @@ func _warm() -> void:
 
 func _travel() -> void:
 	state = TRAVEL; player.control = false; Sfx.play("bell_toll", 0.55, 2); curtain.cross(map.road, map.name, _swap, _arrive); if Probe.on: print("TRAVEL from %s lv=%d kills=%d hp=%.0f/%.0f" % [map.id, st.level, st.kills, player.hp, st.maxhp]); _save_build()
+	save_run()
 func _swap() -> void:
 	var t0 := Time.get_ticks_msec(); for n in warm_names: warm.append(ResourceLoader.load_threaded_get(n))
 	st.past += st.time; st.time = 0.0; tasks.clear(); shots.list = shots.list.filter(func(p: Projectiles.P) -> bool: return p.life > 1e8); weapons.zones.clear(); pickups.list.clear(); numbers.clear(); fx.reset(); stop = 0.0; now += 30.0; _enter(map_i + 1); director.on = false; warm.clear(); warm_names.clear()
@@ -58,7 +90,7 @@ func _swap() -> void:
 func _arrive() -> void:
 	state = PLAY; arrive = 5.4; player.yaw = PI; player.march = Vector3(0, 0, -0.42); player.vel = Vector3.ZERO; var p := player.pos; rig.want = 13.5; rig.dist = 13.5; rig.cinema(p + Vector3(0, 2.0, -9), Vector3(-7.0, 9.0, 19.0), 5.6, Vector3(1.1, -1.05, -0.9)); rig.cine_w = 1.0
 	hud.banner(map.name, map.sub); Sfx.play("bell_toll", 0.8)
-func _arrived() -> void: player.control = true; player.march = Vector3.ZERO; director.on = true; if map.has("hint"): hud.toast(map.hint, "holy")
+func _arrived() -> void: player.control = true; player.march = Vector3.ZERO; director.on = true; save_run(); if map.has("hint"): hud.toast(map.hint, "holy")
 
 ## The horde falls when a lord wakes or dies. Nobody's blow, so it is not counted as damage dealt.
 func _cull(e: Enemies.E) -> void: var d := st.damage; e.armor = 0.0; enemies.hit(e, e.hp * 4.0 + 1.0, Vector3.ZERO, 0.0); st.damage = d
@@ -69,6 +101,7 @@ func toast(s: String, el := "steel") -> void: hud.toast(s, el)
 # ---------------------------------------------------------------- frame
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("dodge") and state == PLAY: dodge_req = true
+	elif e.is_action_pressed("jump") and state == PLAY: jump_req = true
 	elif e.is_action_pressed("pause"):
 		if state == PLAY: pause_game(true)
 		elif state == PAUSED: pause_game(false)
@@ -77,7 +110,9 @@ func _unhandled_input(e: InputEvent) -> void:
 func pause_game(on: bool) -> void:
 	state = PAUSED if on else PLAY; hud.pause(on); _mouse()
 func _mouse() -> void: if not Probe.on: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if state == PLAY else Input.MOUSE_MODE_VISIBLE
-func _notification(w: int) -> void: if w == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and state == PLAY and not Probe.on: pause_game(true)
+func _notification(w: int) -> void:
+	if w == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready(): save_run()
+	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and state == PLAY and not Probe.on: pause_game(true)
 
 func _process(dt: float) -> void:
 	if state == PLAY:
@@ -97,7 +132,7 @@ func step(dt: float) -> void:
 	var inp := Input.get_vector("left", "right", "up", "down")
 	if Probe.bot: inp = _bot(dt)
 	var w := Vector3(inp.x, 0, inp.y).rotated(Vector3.UP, rig.yaw)
-	player.tick(dt, Vector2(w.x, w.z), dodge_req); dodge_req = false
+	player.tick(dt, Vector2(w.x, w.z), dodge_req, jump_req); dodge_req = false; jump_req = false
 	if arrive > 0.0:
 		arrive -= dt; if arrive <= 0.0: _arrived()
 	if leaving > 0.0 and not bequest and pending == 0:
@@ -109,16 +144,16 @@ func step(dt: float) -> void:
 	if boss: boss.advance(dt)
 	elif sleeper: sleeper.advance(dt)
 	RenderingServer.global_shader_parameter_set("player_pos", player.pos)
-	pickups.tick(dt); fx.tick(dt); var t3 := Time.get_ticks_usec(); numbers.tick(dt); rig.follow(player.pos + ((boss.pos - player.pos).limit_length(12.0) * float(boss.d.get("look", 0.30)) if boss and boss.e and not boss.done else Vector3.ZERO), player.vel, dt)
+	pickups.tick(dt); fx.tick(dt); var t3 := Time.get_ticks_usec(); numbers.tick(dt); rig.follow(player.pos + Vector3.UP * player.air * 0.35 + ((boss.pos - player.pos).limit_length(12.0) * float(boss.d.get("look", 0.30)) if boss and boss.e and not boss.done else Vector3.ZERO), player.vel, dt)
 	if Probe.on: prof.e = lerpf(prof.get("e", 0.0), (t1 - t0) * 0.001, 0.05); prof.w = lerpf(prof.get("w", 0.0), (t2 - t1) * 0.001, 0.05); prof.f = lerpf(prof.get("f", 0.0), (t3 - t2) * 0.001, 0.05); _report(dt)
-	if not boss_on: Music.intensity(clampf(director.pressure * 0.75 + st.time / 900.0, 0.0, 1.0))
+	if not boss_on: Music.intensity(clampf(director.pressure * 0.75 + clock() / 900.0, 0.0, 1.0))
 	if over_t > 0.0:
 		over_t -= dt
 		if over_t <= 0.0: _finish()
 
 # ---------------------------------------------------------------- progression
 func gain_xp(x: float) -> void:
-	st.xp += x
+	st.xp += x * 600.0 / float(map.duration)      # a shorter map pays the same wages
 	while st.xp >= st.need(): st.xp -= st.need(); st.level += 1; pending += 1; _levelled()
 func _levelled() -> void:
 	var m := st.maxhp; st.fold(); player.hp = minf(st.maxhp, player.hp + st.maxhp - m + 4.0); fx.play("levelup", player.pos + Vector3.UP * 0.1, 1.0, "holy"); Sfx.play("levelup")
@@ -127,7 +162,7 @@ func _open_draft() -> void:
 	pending -= 1; state = DRAFT; var b := bequest and pending == 0; if b: bequest = false
 	hud.draft(Draft.build(self, 3 if b else 0), choose, DB.bosses[map.boss].bequest if b else ""); _mouse()
 func choose(c: Dictionary) -> void:
-	Draft.apply(c, self); state = PLAY; player.inv = maxf(player.inv, 0.7); hud.gained(c); _mouse()
+	Draft.apply(c, self); state = PLAY; player.inv = maxf(player.inv, 0.7); hud.gained(c); _mouse(); save_run()
 	if Probe.on: print("CARD t=%.0f lv%d %s [%s] %s" % [st.time, st.level, c.name, DB.tuning.rarities[c.rarity].id, ", ".join(PackedStringArray(c.lines))])
 func on_evolve(w: Weapons.W) -> void:
 	hud.banner(w.d.name, "Weapon evolved"); fx.play("evolve", player.pos + Vector3.UP * 0.5, 1.0, w.d.elem); fx.shock(player.pos + Vector3.UP, 0.05, 0.7); fx.flash = 0.35; rig.shake(0.7); stop = 0.15; Sfx.play("evolve")
@@ -148,11 +183,11 @@ func on_boss_dead() -> void:
 	var B: Dictionary = DB.bosses[map.boss]; pickups.vacuum(); player.control = true; hud.banner(B.fall[0], B.fall[1]); Music.play_set("menu"); SaveData.discover(map.boss)
 	if map_i + 1 < DB.maps.size() and DB.maps[map_i + 1].ready: later(3.4, func() -> void: player.heal((st.maxhp - player.hp) * 0.5); bequest = true; pending += 1; leaving = 2.4)
 	else:      # there is no fifth map: a morning, two lines, and the reckoning
-		won = true; st.won = true; Music.play_set("dawn" if world.finale else "menu"); player.inv = 1e6; rig.far = 24.0
+		won = true; st.won = true; SaveData.drop_run(); Music.play_set("dawn" if world.finale else "menu"); player.inv = 1e6; rig.far = 24.0
 		later(5.5, func() -> void: player.control = false; player.yaw = PI; rig.cinema(player.pos + Vector3(0, 3.2, -8), Vector3(-2.6, 0.2, 18.5), 40.0, Vector3(0.18, 0.05, 0.10)))
 		later(9.5, func() -> void: curtain.close(map.road)); over_t = 17.5
 func on_player_death() -> void:
-	Sfx.play("gameover"); stop = 0.3; rig.want = 9.0; Music.play_set("menu"); over_t = 3.4; hud.boss_hide()
+	SaveData.drop_run(); Sfx.play("gameover"); stop = 0.3; rig.want = 9.0; Music.play_set("menu"); over_t = 3.4; hud.boss_hide()
 func _finish() -> void:
 	state = OVER; for w in weapons.owned: SaveData.discover(w.id)
 	SaveData.end_run({"won": st.won, "kills": st.kills, "damage": st.damage, "bells": st.bells, "time": st.past + st.time, "level": st.level}); hud.finish(); _mouse()
@@ -172,7 +207,7 @@ func probe_setup() -> void:
 	if s.has("relics"): for id in String(s.relics).split(","): st.relics[id] = {"n": 3, "v": DB.relics[id].base * 3}
 	if s.has("boons"): for id in String(s.boons).split(","): st.boons[id] = true; weapons.on_boon(id)
 	if s.has("level"): st.level = int(s.level)
-	st.fold(); if s.has("time"): st.time = float(s.time); while director.ev < map.events.size() and map.events[director.ev].t < st.time - 1.0: director.ev += 1
+	st.fold(); if s.has("time"): st.time = float(s.time); while director.ev < map.events.size() and map.events[director.ev].t < clock() - 1.0: director.ev += 1
 	if s.has("draft"): pending = int(s.draft)
 	if s.has("zoo"): director.on = false; var i := 0; for k in map.foes: var e := enemies.spawn(k, player.pos + Vector3(-9 + i * 3, 0, -5)); e.speed = 0.0; e.cd = 1e9; i += 1
 	if s.has("build"): _load_build(s.build)
@@ -191,14 +226,18 @@ func probe_setup() -> void:
 
 ## Playtests can start map two from a build a real run carried out of map one.
 func _save_build(to := "") -> void:
-	var W := []; for w in weapons.owned: W.append([w.id, w.level, w.m])
-	var f := FileAccess.open(Probe.out + (to if to else "/build.json" if map_i == 0 else "/build%d.json" % map_i), FileAccess.WRITE); f.store_string(JSON.stringify({"level": st.level, "relics": st.relics, "vows": st.vows, "boons": st.boons, "weapons": W}))
+	var f := FileAccess.open(Probe.out + (to if to else "/build.json" if map_i == 0 else "/build%d.json" % map_i), FileAccess.WRITE); f.store_string(JSON.stringify(pack()))
 func _load_build(path: String) -> void:
-	var b: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path)); st.level = int(b.level); st.relics = b.relics; st.vows = b.get("vows", {}); for k in st.relics: st.relics[k].n = int(st.relics[k].n)
-	weapons.owned.clear()
-	for w: Array in b.weapons: weapons.give(w[0]); var o: Weapons.W = weapons.owned[-1]; o.level = int(w[1]); o.m = w[2]
-	for id: String in b.boons: st.boons[id] = true; weapons.on_boon(id)
-	st.fold(); player.hp = st.maxhp
+	unpack(JSON.parse_string(FileAccess.get_file_as_string(path)))
+
+## What a hero does by touching the ground: everyone shoves the small ones away, the Lamplighter sets light to them.
+func on_land() -> void:
+	var fire: bool = hero.trait.id == "embers"; var r := 3.4 * sqrt(st.area) if fire else 1.7
+	if fire: fx.play("ex_fire", player.pos + Vector3.UP * 0.3, r * 0.42, "fire"); fx.decal(player.pos, Vector2.ONE * r * 2.2, 0, 0, "fire", 0.45, 1.3); Sfx.play("fire_boom", 1.25, -5); world.burn(player.pos, r)
+	for e in enemies.around(player.pos, r):
+		var v := e.pos - player.pos; v.y = 0; v = v.normalized() if v.length_squared() > 0.01 else Vector3.BACK
+		if fire: e.burn_t = 3.0; e.burn_d = maxf(e.burn_d, 6.0 * st.might * st.burnp); weapons.strike(e, 26.0 * st.might + e.maxhp * (0.0 if e.boss else 0.02 if e.elite or e.heavy else 0.13), "fire", null, v, 7.0, e.pos + Vector3.UP)
+		else: e.kbx += v.x * 7.0 * e.kbr; e.kbz += v.z * 7.0 * e.kbr
 
 func _bot(dt: float) -> Vector2:
 	var f := Vector3.ZERO; var pp := player.pos
@@ -219,6 +258,7 @@ func _bot(dt: float) -> Vector2:
 	bot_ang += dt * 0.25; var o := Vector3(ground.centre.x, 0, ground.centre.y); var c := Vector3(cos(bot_ang), 0, sin(bot_ang)) * 20.0; if boss: c = boss.pos + Vector3(cos(bot_ang * 2.2), 0, sin(bot_ang * 2.2)) * float(boss.d.get("bot", 7.5))
 	f += (c - pp).limit_length(1.0) * 0.28; var r := (pp - o).length(); var lim := minf(46.0, ground.bound - 2.0); if r > lim: f -= (pp - o).normalized() * (r - lim) * 0.6
 	if player.dodge_cd <= 0.0 and (f.length() > 2.2 or (boss and boss.state == "act" and boss.t > 0.75 and boss.pos.distance_to(pp) < 7.0 and map_i == 0)): dodge_req = true
+	elif player.air <= 0.0 and player.dodge_cd > 0.3 and f.length() > 2.0 or player.air > 0.0 and player.vy < 1.0 and player.jumps > 0 and f.length() > 2.0: jump_req = true
 	f = f.rotated(Vector3.UP, -rig.yaw); return Vector2(f.x, f.z).limit_length(1.0)
 
 func _report(dt: float) -> void:

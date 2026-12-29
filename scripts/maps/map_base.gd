@@ -11,6 +11,8 @@ var _batch := {}; var _rng := RandomNumberGenerator.new(); var _n := FastNoiseLi
 func build() -> void: pass
 func begin(_game: Node) -> void: pass
 func tick(_game: Node, _dt: float) -> void: pass
+## A run picked up at t: hazards on a timer start counting from here.
+func resume(_t: float) -> void: pass
 func clear_briars() -> void: pass
 ## Where the ground itself is dangerous, as a push away from it; read by the automated player only.
 func shun(_p: Vector3) -> Vector3: return Vector3.ZERO

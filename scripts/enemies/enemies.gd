@@ -135,7 +135,7 @@ func tick(dt: float) -> void:
 			if e.t > float(e.d.windup) + tail:
 				e.state = MOVE; e.t = 0.0; e.cd = randf_range(float(e.d.rest), float(e.d.rest) * 1.6) if e.d.has("rest") else randf_range(0.5, 1.1) if e.ai != "caster" else randf_range(1.8, 3.0)
 				if e.ai == "burst": e.did = true; hit(e, e.hp + e.armor + 1.0, Vector3.ZERO, 0.0)
-		if dist < e.r + 0.42 and e.guard >= 1.0 and e.state != RISE and e.frozen <= 0.0 and not pl.invuln(): pl.hurt(e.dmg * 0.55, e.pos)      # bodies are dangerous too
+		if dist < e.r + 0.42 and e.guard >= 1.0 and e.state != RISE and e.frozen <= 0.0 and not pl.invuln(): pl.hurt(e.dmg * 0.55, e.pos, 0.0 if e.heavy or e.elite or e.d.has("fly") else 1.0)      # bodies are dangerous too
 		# separation, one third of the crowd per frame
 		if (e.id + parity) % 3 == 0:
 			e.sepx = 0.0; e.sepz = 0.0; var g: Variant = grid.get(_key(e.pos.x, e.pos.z)); var cnt := 0
@@ -296,14 +296,14 @@ func _halo(p: Vector3, vel: Vector3, dmg: float, ret: float) -> void:
 ## Roots that run out along a line already marked on the ground.
 func _roots_line(o: Vector3, f: Vector3, len_: float, dmg: float) -> void:
 	for i in int(len_ / 1.7):
-		game.later(0.22 + i * 0.06, func() -> void: var p: Vector3 = game.ground_at(o + f * (0.8 + i * 1.7)); game.world.spike(p, randf_range(0.6, 0.85), 0.9, f * 0.3); game.fx.play("erupt", p, 0.7, "hostile"); if Vector2(game.player.pos.x - p.x, game.player.pos.z - p.z).length() < 1.25: game.player.hurt(dmg, p))
+		game.later(0.22 + i * 0.06, func() -> void: var p: Vector3 = game.ground_at(o + f * (0.8 + i * 1.7)); game.world.spike(p, randf_range(0.6, 0.85), 0.9, f * 0.3); game.fx.play("erupt", p, 0.7, "hostile"); if Vector2(game.player.pos.x - p.x, game.player.pos.z - p.z).length() < 1.25: game.player.hurt(dmg, p, Player.FLOOR))
 	Sfx.at("root_rumble", o)
 
 ## The ground splitting outward from a stamp.
 func _split(o: Vector3, f: Vector3, len_: float, dmg: float) -> void:
 	game.fx.decal(game.ground_at(o + f * len_ * 0.5), Vector2(2.0, len_), atan2(f.x, f.z), 9, "fire", 1.6, 1.6)
 	for i in int(len_ / 1.8):
-		game.later(0.10 + i * 0.07, func() -> void: var p: Vector3 = game.ground_at(o + f * (0.9 + i * 1.8)); game.world.spike(p, randf_range(0.35, 0.55), 0.7, f * 0.25); game.fx.play("im_fire", p + Vector3.UP * 0.4, 1.6, "fire"); if Vector2(game.player.pos.x - p.x, game.player.pos.z - p.z).length() < 1.15: game.player.hurt(dmg, p))
+		game.later(0.10 + i * 0.07, func() -> void: var p: Vector3 = game.ground_at(o + f * (0.9 + i * 1.8)); game.world.spike(p, randf_range(0.35, 0.55), 0.7, f * 0.25); game.fx.play("im_fire", p + Vector3.UP * 0.4, 1.6, "fire"); if Vector2(game.player.pos.x - p.x, game.player.pos.z - p.z).length() < 1.15: game.player.hurt(dmg, p, Player.FLOOR))
 
 func _cast(e: E, dir: Vector3) -> void:
 	if e.d.get("cast", "") == "lob":

@@ -173,8 +173,8 @@ func arena(r: float) -> void:
 		ring_on = true; ring_to = r; ground.centre = Vector2(CRADLE.x, CRADLE.z); Sfx.play("root_rumble", 0.7, 2); game.rig.shake(0.5)
 
 func _pattern(t: float) -> void:
-	var pp: Vector3 = game.player.pos; var k := clampf(t / 600.0, 0.0, 1.0); var q := randf(); var a := randf() * TAU; var f := Vector3(cos(a), 0, sin(a)); var life := 13.0 + 3.0 * k
-	if q < 0.45 or t < 100.0:       # a thicket around where you are going
+	var pp: Vector3 = game.player.pos; var k: float = game.prog(); var q := randf(); var a := randf() * TAU; var f := Vector3(cos(a), 0, sin(a)); var life := 13.0 + 3.0 * k
+	if q < 0.45 or k < 0.167:       # a thicket around where you are going
 		var c: Vector3 = pp + game.player.vel * 0.7
 		for i in 4 + int(k * 5.0): var b := i * 2.399 + a; briar(c + Vector3(cos(b), 0, sin(b)) * (2.0 + 1.7 * sqrt(i * 2.0)), randf_range(1.2, 1.9), 1.2 + i * 0.07, life)
 	elif q < 0.75:                    # a hedge across your path, one gap
@@ -184,15 +184,17 @@ func _pattern(t: float) -> void:
 		for i in 14: if i % 7 > 1: var b := i * TAU / 14.0 + a; briar(pp + Vector3(cos(b), 0, sin(b)) * 7.0, 1.35, 1.5, life * 0.75)
 	Sfx.play("root_rumble", 1.2, -8)
 
+func resume(t: float) -> void: next = maxf(next, t + 12.0)
 func tick(g: Node, dt: float) -> void:
 	var pl: Player = g.player; var pp := pl.pos; var t: float = g.st.time; bite -= dt; pl.slow = 1.0
-	if not g.boss_on and not pl.dead and t > next: next = t + lerpf(19.0, 8.0, clampf(t / 600.0, 0.0, 1.0)) * randf_range(0.85, 1.15); _pattern(t)
+	if not g.boss_on and not pl.dead and t > next: next = t + lerpf(19.0, 8.0, float(g.prog())) * randf_range(0.85, 1.15); _pattern(t)
 	var keep: Array[Dictionary] = []
 	for b in briars:
 		b.t += dt
 		if b.t > 0.0 and not b.up: b.up = true; Sfx.at("thorn_burst", b.p, randf_range(0.9, 1.2), -4)
 		if b.t > 0.05 and b.t < b.life - 0.5 and Vector2(pp.x - b.p.x, pp.z - b.p.z).length() < b.r + 0.15:
 			if pl.dodge_t > 0.0: _wither(b, false)
+			elif pl.lifted(): pass
 			else: pl.slow = 0.55; if bite <= 0.0: bite = 0.6; pl.hurt(9.0 * g.enemies.dmg_scale, b.p)
 		if b.t < b.life + 0.8: keep.append(b)
 	briars = keep

@@ -9,12 +9,12 @@ func pop(p: Vector3, a: float, crit: bool, el: String, id: int) -> void:
 		var o: Dictionary = idx[id]
 		if o.t < 0.35: o.a += a; o.t = minf(o.t, 0.08); o.p = p; return
 	var busy: float = game.fx.shown if id >= 0 else 0.0
-	if list.size() > int(lerpf(46.0, 16.0, busy)):
+	if list.size() > int(lerpf(40.0, 11.0, busy)):
 		if not crit and id >= 0: return
 		list.pop_front()
 	var bigs := 0
 	for o in list: bigs += int(o.c)
-	var d := {"p": p, "a": a, "c": crit and bigs < int(lerpf(7.0, 3.0, busy)), "e": el, "t": 0.0, "x": randf_range(-10, 10), "i": id}; list.append(d)
+	var d := {"p": p, "a": a, "c": crit and bigs < int(lerpf(6.0, 2.0, busy)), "e": el, "t": 0.0, "x": randf_range(-10, 10), "i": id}; list.append(d)
 	if id >= 0 and not crit: idx[id] = d
 func clear() -> void: list.clear(); idx.clear()
 func tick(dt: float) -> void:

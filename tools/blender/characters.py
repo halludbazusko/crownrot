@@ -78,6 +78,38 @@ def hold(base, **kw):
     d = dict(base); d.update({k.replace('_', '.') if k[-2:] in ('_L', '_R') else k: v for k, v in kw.items()}); return d
 
 
+# ------------------------------------------------------------------ clips shared by the playable heroes
+def hero_clips(stance=None, run_arm=None, run_off=None):
+    """The clip set every playable hero shares. stance overrides joints of the standing pose, run_arm / run_off the arms while running."""
+    guard = {'hips': (3, 0, -12, 0, 0, -.04), 'spine': (4, 0, 4), 'chest': (3, 0, 8), 'head': (-5, 0, 6), 'legU.L': L(-20, 5), 'legL.L': (24, 0, 0), 'foot.L': (-4, 0, 0), 'legU.R': Rr(14, 7), 'legL.R': (18, 0, 0), 'foot.R': (-24, 0, 0),
+             'armU.L': L(-12, 16), 'armL.L': (-42, 0, 0), 'armU.R': Rr(4, 20, 0), 'armL.R': (-34, 0, 0), 'weapon': (32, 0, 0), 'cape1': (-4, 0, 0), 'cape2': (-3, 0, 0), 'cape3': (-2, 2, 0)}
+    guard = hold(guard, **(stance or {}))
+    g2 = hold(guard, hips=(3, 0, -12, 0, 0, -.058), chest=(6, 0, 9), armU_R=Rr(2, 23, 0), armU_L=L(-10, 19), cape1=(-7, 1, 0), cape2=(-6, -2, 0), cape3=(-8, -3, 0), cape4=(-6, 2, 0))
+    C = {'idle': [(1, guard), (28, g2), (56, guard)]}
+    C['run'] = gait(20, 46, 88, 20, .045, 42, 72, cape=4, capew=16, twist=16, armR=run_arm or (Rr(34, 18, 6), (-30, 0, 0), (16, 0, 0)), armL=run_off)
+    up = lambda **k: hold({n: v for n, v in guard.items() if not n.startswith(('leg', 'foot'))}, **k)
+    C['slash1'] = [(1, up()), (4, up(chest=(-2, 0, -38), spine=(2, 0, -20), armU_R=Rr(-70, 62, 30), armL_R=(-62, 0, 0), weapon=(-10, 0, -30), armU_L=L(-34, 20))),
+                   (7, up(chest=(12, 0, 22), spine=(8, 0, 16), armU_R=Rr(-82, 6, -10), armL_R=(-8, 0, 0), weapon=(30, 0, 40), armU_L=L(26, 34))),
+                   (10, up(chest=(14, 0, 46), spine=(8, 0, 26), armU_R=Rr(-58, -44, -30), armL_R=(-22, 0, 0), weapon=(38, 0, 70), armU_L=L(34, 40))), (17, up(chest=(6, 0, 26), armU_R=Rr(-30, -20, -10), weapon=(34, 0, 30))), (23, up())]
+    C['slash2'] = [(1, up(chest=(8, 0, 36), spine=(6, 0, 20), armU_R=Rr(-62, -46, -30), armL_R=(-40, 0, 0), weapon=(20, 0, 70))),
+                   (5, up(chest=(10, 0, -4), spine=(8, 0, -4), armU_R=Rr(-86, 8, 0), armL_R=(-6, 0, 0), weapon=(30, 0, 0), armU_L=L(20, 34))),
+                   (8, up(chest=(6, 0, -40), spine=(6, 0, -22), armU_R=Rr(-62, 74, 20), armL_R=(-14, 0, 0), weapon=(24, 0, -40), armU_L=L(-40, 14))), (15, up(chest=(4, 0, -20), armU_R=Rr(-30, 44, 0))), (21, up())]
+    C['slam'] = [(1, up()), (7, up(chest=(-22, 0, 0), spine=(-12, 0, 0), armU_R=Rr(-172, 10, 0), armL_R=(-48, 0, 0), weapon=(105, 0, 0), armU_L=L(-160, -14), armL_L=(-60, 0, 0), head=(12, 0, 0))),
+                 (11, up(chest=(26, 0, 0), spine=(20, 0, 0), armU_R=Rr(-58, -4, 0), armL_R=(-6, 0, 0), weapon=(46, 0, 0), armU_L=L(-56, -20), armL_L=(-24, 0, 0), head=(-24, 0, 0))), (20, up(chest=(18, 0, 0), spine=(12, 0, 0), armU_R=Rr(-44, 0, 0), weapon=(40, 0, 0))), (28, up())]
+    C['cast'] = [(1, up()), (4, up(chest=(-4, 0, -14), armU_L=L(-50, 40), armL_L=(-90, 0, 0))), (8, up(chest=(6, 0, -26), armU_L=L(-104, 8), armL_L=(-8, 0, 0), head=(-4, 0, 20))), (14, up(chest=(4, 0, -18), armU_L=L(-96, 10), armL_L=(-14, 0, 0))), (22, up())]
+    tuck = {'spine': (38, 0, 0), 'chest': (34, 0, 0), 'head': (30, 0, 0), 'legU.L': L(-108, 6), 'legU.R': Rr(-98, 6), 'legL.L': (120, 0, 0), 'legL.R': (112, 0, 0), 'armU.L': L(-60, 12), 'armU.R': Rr(-50, 20), 'armL.L': (-100, 0, 0), 'armL.R': (-80, 0, 0), 'cape1': (-20, 0, 0), 'cape2': (-30, 0, 0), 'cape3': (-30, 0, 0)}
+    C['dodge'] = [(1, hold(guard, hips=(10, 0, 0, 0, 0, -.12)))] + [(4 + i * 3, hold(tuck, hips=(60 + i * 75, 0, 0, 0, 0, -.45 - (.05 if i in (1, 2) else 0)))) for i in range(4)] + [(16, hold(guard, hips=(362, 0, 0, 0, 0, -.22)))]
+    # a leap: gather, thrown open at the top, knees up for the ground
+    air = dict(chest=(-8, 0, 0), spine=(-4, 0, 0), head=(6, 0, 0), legU_L=L(-62, 6), legL_L=(86, 0, 0), legU_R=Rr(18, 8), legL_R=(54, 0, 0), foot_L=(20, 0, 0), foot_R=(34, 0, 0), armU_L=L(-20, 62), armL_L=(-34, 0, 0), armU_R=Rr(-10, 58), armL_R=(-26, 0, 0), hips=(6, 0, -8, 0, 0, 0))
+    C['jump'] = [(1, hold(guard, hips=(14, 0, -8, 0, 0, -.14), legU_L=L(-46, 6), legL_L=(70, 0, 0), legU_R=Rr(-20, 8), legL_R=(60, 0, 0), chest=(18, 0, 0))), (4, hold(guard, **hold(air, chest=(-14, 0, 0), legU_L=L(-30, 5), legL_L=(30, 0, 0), legU_R=Rr(26, 6), legL_R=(16, 0, 0), cape1=(24, 0, 0), cape2=(18, 0, 0), cape3=(12, 0, 0)))),
+                 (11, hold(guard, **hold(air, cape1=(-6, 0, 0), cape2=(-10, 0, 0), cape3=(-14, 0, 0)))), (18, hold(guard, **hold(air, legU_L=L(-54, 6), legL_L=(60, 0, 0), legU_R=Rr(-22, 8), legL_R=(46, 0, 0), chest=(8, 0, 0), cape1=(-44, 0, 0), cape2=(-36, 0, 0), cape3=(-26, 0, 0)))), (22, hold(guard, hips=(12, 0, -10, 0, 0, -.20), legU_L=L(-50, 6), legL_L=(78, 0, 0), legU_R=Rr(-20, 8), legL_R=(70, 0, 0), chest=(16, 0, 0), cape1=(-20, 0, 0)))]
+    C['hit'] = [(1, guard), (3, hold(guard, chest=(-20, 6, -16), spine=(-12, 0, 0), head=(-18, 0, -14), hips=(-6, 0, -12, 0, .05, -.07))), (12, guard)]
+    C['death'] = [(1, guard), (8, hold(guard, chest=(-20, 0, 0), head=(-20, 0, 0), hips=(-8, 0, 0, 0, 0, -.1))), (22, hold(guard, hips=(6, 0, 0, 0, 0, -.50), legU_L=L(-22, 8), legU_R=Rr(-18, 8), legL_L=(112, 0, 0), legL_R=(108, 0, 0), foot_L=(30, 0, 0), foot_R=(30, 0, 0), chest=(22, 0, 0), head=(26, 0, 0), armU_R=Rr(-20, 14), armU_L=L(6, 14))),
+                  (34, hold(guard, hips=(8, 0, 0, 0, 0, -.50), legU_L=L(-22, 8), legU_R=Rr(-18, 8), legL_L=(112, 0, 0), legL_R=(108, 0, 0), foot_L=(30, 0, 0), foot_R=(30, 0, 0), chest=(30, 0, 0), head=(34, 0, 0), armU_R=Rr(-16, 12), armU_L=L(10, 10))),
+                  (50, hold(guard, hips=(84, 0, 6, 0, -.55, -.86), legU_L=L(2, 6), legU_R=Rr(8, 8), legL_L=(8, 0, 0), legL_R=(20, 0, 0), chest=(4, 0, 0), head=(-8, 0, 30), armU_R=Rr(-120, 30), armU_L=L(-60, 40), weapon=(60, 0, 0))), (62, hold(guard, hips=(84, 0, 6, 0, -.55, -.88), legU_L=L(2, 6), legU_R=Rr(8, 8), legL_L=(8, 0, 0), legL_R=(16, 0, 0), chest=(4, 0, 0), head=(-8, 0, 30), armU_R=Rr(-120, 30), armU_L=L(-60, 40), weapon=(60, 0, 0)))]
+    return C
+
+
 # ------------------------------------------------------------------ HERO: the Oathless
 def hero():
     B = Body(); J = joints(1.95, sh=.27, hip=.13)
@@ -135,30 +167,7 @@ def hero():
          blade([(.14, .008, .0165), (.60, .009, .0155), (1.0, .004, .013)]).paint('#ffae42', GLOW, 'weapon')]
     for w in W: B.add(w.rot(90).move(hx, hy, hz2))
     bones = human_bones(J, cape=4, cape_len=1.4)
-    # ---- clips
-    carry = (Rr(12, 16, 10), (-28, 0, 0), (28, 0, 0))
-    guard = {'hips': (3, 0, -12, 0, 0, -.04), 'spine': (4, 0, 4), 'chest': (3, 0, 8), 'head': (-5, 0, 6), 'legU.L': L(-20, 5), 'legL.L': (24, 0, 0), 'foot.L': (-4, 0, 0), 'legU.R': Rr(14, 7), 'legL.R': (18, 0, 0), 'foot.R': (-24, 0, 0),
-             'armU.L': L(-12, 16), 'armL.L': (-42, 0, 0), 'armU.R': Rr(4, 20, 0), 'armL.R': (-34, 0, 0), 'weapon': (32, 0, 0), 'cape1': (-4, 0, 0), 'cape2': (-3, 0, 0), 'cape3': (-2, 2, 0)}
-    g2 = hold(guard, hips=(3, 0, -12, 0, 0, -.058), chest=(6, 0, 9), armU_R=Rr(2, 23, 0), armU_L=L(-10, 19), cape1=(-7, 1, 0), cape2=(-6, -2, 0), cape3=(-8, -3, 0), cape4=(-6, 2, 0))
-    C = {'idle': [(1, guard), (28, g2), (56, guard)]}
-    C['run'] = gait(20, 46, 88, 20, .045, 42, 72, cape=4, capew=16, twist=16, armR=(Rr(34, 18, 6), (-30, 0, 0), (16, 0, 0)))
-    up = lambda **k: hold({n: v for n, v in guard.items() if not n.startswith(('leg', 'foot'))}, **k)
-    C['slash1'] = [(1, up()), (4, up(chest=(-2, 0, -38), spine=(2, 0, -20), armU_R=Rr(-70, 62, 30), armL_R=(-62, 0, 0), weapon=(-10, 0, -30), armU_L=L(-34, 20))),
-                   (7, up(chest=(12, 0, 22), spine=(8, 0, 16), armU_R=Rr(-82, 6, -10), armL_R=(-8, 0, 0), weapon=(30, 0, 40), armU_L=L(26, 34))),
-                   (10, up(chest=(14, 0, 46), spine=(8, 0, 26), armU_R=Rr(-58, -44, -30), armL_R=(-22, 0, 0), weapon=(38, 0, 70), armU_L=L(34, 40))), (17, up(chest=(6, 0, 26), armU_R=Rr(-30, -20, -10), weapon=(34, 0, 30))), (23, up())]
-    C['slash2'] = [(1, up(chest=(8, 0, 36), spine=(6, 0, 20), armU_R=Rr(-62, -46, -30), armL_R=(-40, 0, 0), weapon=(20, 0, 70))),
-                   (5, up(chest=(10, 0, -4), spine=(8, 0, -4), armU_R=Rr(-86, 8, 0), armL_R=(-6, 0, 0), weapon=(30, 0, 0), armU_L=L(20, 34))),
-                   (8, up(chest=(6, 0, -40), spine=(6, 0, -22), armU_R=Rr(-62, 74, 20), armL_R=(-14, 0, 0), weapon=(24, 0, -40), armU_L=L(-40, 14))), (15, up(chest=(4, 0, -20), armU_R=Rr(-30, 44, 0))), (21, up())]
-    C['slam'] = [(1, up()), (7, up(chest=(-22, 0, 0), spine=(-12, 0, 0), armU_R=Rr(-172, 10, 0), armL_R=(-48, 0, 0), weapon=(105, 0, 0), armU_L=L(-160, -14), armL_L=(-60, 0, 0), head=(12, 0, 0))),
-                 (11, up(chest=(26, 0, 0), spine=(20, 0, 0), armU_R=Rr(-58, -4, 0), armL_R=(-6, 0, 0), weapon=(46, 0, 0), armU_L=L(-56, -20), armL_L=(-24, 0, 0), head=(-24, 0, 0))), (20, up(chest=(18, 0, 0), spine=(12, 0, 0), armU_R=Rr(-44, 0, 0), weapon=(40, 0, 0))), (28, up())]
-    C['cast'] = [(1, up()), (4, up(chest=(-4, 0, -14), armU_L=L(-50, 40), armL_L=(-90, 0, 0))), (8, up(chest=(6, 0, -26), armU_L=L(-104, 8), armL_L=(-8, 0, 0), head=(-4, 0, 20))), (14, up(chest=(4, 0, -18), armU_L=L(-96, 10), armL_L=(-14, 0, 0))), (22, up())]
-    tuck = {'spine': (38, 0, 0), 'chest': (34, 0, 0), 'head': (30, 0, 0), 'legU.L': L(-108, 6), 'legU.R': Rr(-98, 6), 'legL.L': (120, 0, 0), 'legL.R': (112, 0, 0), 'armU.L': L(-60, 12), 'armU.R': Rr(-50, 20), 'armL.L': (-100, 0, 0), 'armL.R': (-80, 0, 0), 'cape1': (-20, 0, 0), 'cape2': (-30, 0, 0), 'cape3': (-30, 0, 0)}
-    C['dodge'] = [(1, hold(guard, hips=(10, 0, 0, 0, 0, -.12)))] + [(4 + i * 3, hold(tuck, hips=(60 + i * 75, 0, 0, 0, 0, -.45 - (.05 if i in (1, 2) else 0)))) for i in range(4)] + [(16, hold(guard, hips=(362, 0, 0, 0, 0, -.22)))]
-    C['hit'] = [(1, guard), (3, hold(guard, chest=(-20, 6, -16), spine=(-12, 0, 0), head=(-18, 0, -14), hips=(-6, 0, -12, 0, .05, -.07))), (12, guard)]
-    C['death'] = [(1, guard), (8, hold(guard, chest=(-20, 0, 0), head=(-20, 0, 0), hips=(-8, 0, 0, 0, 0, -.1))), (22, hold(guard, hips=(6, 0, 0, 0, 0, -.50), legU_L=L(-22, 8), legU_R=Rr(-18, 8), legL_L=(112, 0, 0), legL_R=(108, 0, 0), foot_L=(30, 0, 0), foot_R=(30, 0, 0), chest=(22, 0, 0), head=(26, 0, 0), armU_R=Rr(-20, 14), armU_L=L(6, 14))),
-                  (34, hold(guard, hips=(8, 0, 0, 0, 0, -.50), legU_L=L(-22, 8), legU_R=Rr(-18, 8), legL_L=(112, 0, 0), legL_R=(108, 0, 0), foot_L=(30, 0, 0), foot_R=(30, 0, 0), chest=(30, 0, 0), head=(34, 0, 0), armU_R=Rr(-16, 12), armU_L=L(10, 10))),
-                  (50, hold(guard, hips=(84, 0, 6, 0, -.55, -.86), legU_L=L(2, 6), legU_R=Rr(8, 8), legL_L=(8, 0, 0), legL_R=(20, 0, 0), chest=(4, 0, 0), head=(-8, 0, 30), armU_R=Rr(-120, 30), armU_L=L(-60, 40), weapon=(60, 0, 0))), (62, hold(guard, hips=(84, 0, 6, 0, -.55, -.88), legU_L=L(2, 6), legU_R=Rr(8, 8), legL_L=(8, 0, 0), legL_R=(16, 0, 0), chest=(4, 0, 0), head=(-8, 0, 30), armU_R=Rr(-120, 30), armU_L=L(-60, 40), weapon=(60, 0, 0)))]
-    return B, bones, C, 'characters/oathless.glb', {}
+    return B, bones, hero_clips(), 'characters/oathless.glb', {}
 
 
 # ------------------------------------------------------------------ ENEMIES

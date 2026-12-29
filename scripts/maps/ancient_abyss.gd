@@ -183,9 +183,9 @@ func shun(pp: Vector3) -> Vector3:
 		if best != Vector3.INF: f += best.limit_length(1.0) * 6.0 * (1.0 if best.length() > 2.6 else 0.0)
 	return f
 
-func _unmaking(t: float) -> void:
-	var P: Player = game.player; var k := clampf(t / 600.0, 0.0, 1.0); var q := randf(); var a := randf() * TAU; var f := Vector3(cos(a), 0, sin(a)); var hold := 4.5 + 3.0 * k; Sfx.play("unmake_warn")
-	if q < 0.34 or t < 60.0:            # it goes where you are, and where you are going
+func _unmaking() -> void:
+	var P: Player = game.player; var k: float = game.prog(); var q := randf(); var a := randf() * TAU; var f := Vector3(cos(a), 0, sin(a)); var hold := 4.5 + 3.0 * k; Sfx.play("unmake_warn")
+	if q < 0.34 or k < 0.1:            # it goes where you are, and where you are going
 		for i in 3 + int(k * 3.0): game.later(i * 0.55, func() -> void: hole(P.pos + P.vel * (0.55 if i % 2 else 0.05), 3.0 + k, 1.35, hold - i * 0.3))
 	elif q < 0.60:                      # a trench
 		for i in range(-3, 4): game.later(0.12 * (i + 3), hole.bind(P.pos + f * 4.4 * i + f.cross(Vector3.UP) * (3.5 if i % 2 else 2.0), 2.9, 1.5, hold))
@@ -194,15 +194,16 @@ func _unmaking(t: float) -> void:
 	else:                               # one great one
 		hole(P.pos + f * 5.0, 6.4 + 1.5 * k, 2.0, hold + 1.0)
 
-func call_tide(_a := 0.0, _b := 0.0) -> void: _unmaking(400.0)      # probe hook, named after the wasteland's
+func call_tide(_a := 0.0, _b := 0.0) -> void: _unmaking()      # probe hook, named after the wasteland's
 
+func resume(t: float) -> void: unmake_next = maxf(unmake_next, t + 10.0); well_next = maxf(well_next, t + 22.0); eye_next = maxf(eye_next, t + 32.0)
 func tick(g: Node, dt: float) -> void:
-	var pl: Player = g.player; var pp := pl.pos; var t: float = g.st.time; var k := clampf(t / 600.0, 0.0, 1.0); bite -= dt; pl.slow = 1.0
+	var pl: Player = g.player; var pp := pl.pos; var t: float = g.st.time; var k: float = g.prog(); bite -= dt; pl.slow = 1.0
 	if not g.boss_on and not pl.dead and pl.control:
-		if t > unmake_next: unmake_next = t + lerpf(22.0, 10.5, k) * randf_range(0.9, 1.1); _unmaking(t)
+		if t > unmake_next: unmake_next = t + lerpf(22.0, 10.5, k) * randf_range(0.9, 1.1); _unmaking()
 		if t > well_next: well_next = t + lerpf(34.0, 17.0, k) * randf_range(0.85, 1.15); var a := randf() * TAU; well(pp + pl.vel * 0.6 + Vector3(cos(a), 0, sin(a)) * 6.5, 8.0 + 2.0 * k, 1.3, 4.5 + k)
 		if t > eye_next: eye_next = t + lerpf(62.0, 38.0, k) * randf_range(0.9, 1.1); look(7.0 + 3.0 * k, 4.2)
-		if t > 170.0 and swim_to < 0.0: swim_to = 0.0; g.toast("Something is moving under the floor", "dark"); Sfx.play("god_below")
+		if k > 0.283 and swim_to < 0.0: swim_to = 0.0; g.toast("Something is moving under the floor", "dark"); Sfx.play("god_below")
 	_holes(g, pl, dt); _wells(g, pl, dt); _eye(g, pl, dt); _stars(g, dt); _vigils(g, pl, dt); _show(g, pl, dt); _push()
 
 func _holes(g: Node, pl: Player, dt: float) -> void:
@@ -215,7 +216,7 @@ func _holes(g: Node, pl: Player, dt: float) -> void:
 	for i in 8: sect[i] = move_toward(sect[i], 1.0 if sect_to[i] > 0.5 else 0.0, dt * (3.0 if sect_to[i] > 0.5 else 1.6)); live = live or sect[i] > 0.5
 	isle = move_toward(isle, isle_to, dt * 2.2) if isle < 800.0 else isle; if isle < 800.0: ground.bound = isle - 1.0; for v in vigils: if v.last and v.on and Vector2(v.p.x - C.x, v.p.z - C.z).length() > isle - 0.9: v.on = false; v.n.visible = false; v.f.visible = false; ground.grid.clear(); ground.obs.clear()
 	if not live: return
-	if pl.dodge_t <= 0.0 and pl.control and not pl.dead and gone(pl.pos): _fell(pl)
+	if not pl.lifted() and pl.control and not pl.dead and gone(pl.pos): _fell(pl)
 	for e: Enemies.E in g.enemies.list:
 		if e.boss or e.hp <= 0.0 or e.state == Enemies.RISE or e.d.has("fly") or not gone(e.pos): continue
 		if e.heavy: 
@@ -229,7 +230,7 @@ func _fell(pl: Player) -> void:
 		var best := Vector3.INF
 		for i in 16: var a := i * TAU / 16.0; var q := at + Vector3(cos(a), 0, sin(a)) * (1.0 + r * 0.8); if not gone(q, 0.9) and Vector2(q.x - ground.centre.x, q.z - ground.centre.y).length() < ground.bound - 0.5 and not ground.blocked(Vector2(q.x, q.z), 0.5) and (best == Vector3.INF or q.distance_to(at) < best.distance_to(at)): best = q
 		if best != Vector3.INF: pl.pos = game.ground_at(best); break
-	pl.vel = Vector3.ZERO; pl.inv = maxf(pl.inv, 1.0); fx.play("synergy", pl.pos + Vector3.UP, 1.0, "ice"); fx.beam(pl.pos, 0.7, 9.0, "ice", 0.6, false, 1.2); if fallen == 1: game.toast("The deep gives you back. Once in a while.", "ice")
+	pl.vel = Vector3.ZERO; pl.air = 0.0; pl.vy = 0.0; pl.inv = maxf(pl.inv, 1.0); fx.play("synergy", pl.pos + Vector3.UP, 1.0, "ice"); fx.beam(pl.pos, 0.7, 9.0, "ice", 0.6, false, 1.2); if fallen == 1: game.toast("The deep gives you back. Once in a while.", "ice")
 
 func _wells(g: Node, pl: Player, dt: float) -> void:
 	var keep: Array[Dictionary] = []
@@ -292,9 +293,9 @@ func _show(g: Node, pl: Player, dt: float) -> void:
 	sun.light_energy = lerpf(lerpf(1.55 * (1.0 - 0.94 * dark), 1.35, white), 1.9, dawn); sun.light_color = Color("#ffe6cf").lerp(Color("#ffc890"), dawn); e.ambient_light_energy = lerpf(0.85 * (1.0 - 0.45 * dark), 0.80, maxf(white, dawn)); e.ambient_light_color = Color("#77749c").lerp(Color("#a98f98"), maxf(white * 0.7, dawn * 0.8)); e.fog_light_color = Color("#16122a").lerp(Color("#8d7570"), white * 0.6).lerp(Color("#a0604a"), dawn)
 	# what is under there
 	if swim_to >= 0.0 and not g.boss_on:
-		var cyc := fmod(g.st.time - 170.0, 58.0); var want := 1.0 if cyc < 17.0 else 0.0; swim_k = move_toward(swim_k, want * 0.85, dt * 0.35); var to := pl.pos - swim_p; to.y = 0; if cyc > 40.0 and swim_k <= 0.0: swim_p = pl.pos + Vector3(cos(g.st.time), 0, sin(g.st.time)) * 34.0
+		var cyc := fmod(g.st.time, 48.0); var want := 1.0 if cyc < 17.0 else 0.0; swim_k = move_toward(swim_k, want * 0.85, dt * 0.35); var to := pl.pos - swim_p; to.y = 0; if cyc > 34.0 and swim_k <= 0.0: swim_p = pl.pos + Vector3(cos(g.st.time), 0, sin(g.st.time)) * 34.0
 		elif to.length() > 1.0: swim_p += to.normalized() * minf(to.length(), 9.0) * dt * 0.55; swim_yaw = lerp_angle(swim_yaw, atan2(to.x, to.z), dt * 0.6)
-		swim_s = 17.0 + 7.0 * clampf(g.st.time / 600.0, 0.0, 1.0)
+		swim_s = 17.0 + 7.0 * float(g.prog())
 	elif g.boss_on: swim_k = move_toward(swim_k, maxf(swim_to, 0.0), dt * 1.6)
 	if isle < 800.0:
 		debris_t = minf(1.0, debris_t + dt * 0.4); debris.visible_instance_count = 90

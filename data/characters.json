@@ -1,3 +1,12 @@
-{"oathless": {"name": "The Oathless", "title": "Last Knight of the Ninth Bell", "model": "res://assets/characters/oathless.glb", "scale": 1.14, "weapon": "oathblade",
+{"oathless": {"name": "The Oathless", "title": "Last Knight of the Ninth Bell", "model": "res://assets/characters/oathless.glb", "scale": 1.14, "weapon": "oathblade", "rim": "#ffb877", "light": "#ffb070",
   "lore": "Released from service by a king who did not intend to die. He has come back to ask for his oath.",
-  "stats": {"hp": 110, "move": 7.2, "armor": 0, "regen": 0.25, "crit": 0.06, "critd": 1.8, "magnet": 3.2, "dodge": 1.5}}}
+  "trait": {"id": "spite", "name": "Spite", "desc": "The closer to death, the harder every blow: up to 30% more damage."},
+  "stats": {"hp": 110, "move": 7.2, "armor": 0, "regen": 0.25, "crit": 0.06, "critd": 1.8, "magnet": 3.2, "dodge": 1.5}},
+ "lamplighter": {"name": "The Lamplighter", "title": "Keeper of the Last Wick", "model": "res://assets/characters/lamplighter.glb", "scale": 1.10, "weapon": "cinder", "rim": "#ffc36a", "light": "#ff9a48",
+  "lore": "She lit the road for a funeral that never came. The lamp is still burning. She has stopped asking on what.",
+  "trait": {"id": "embers", "name": "Falling Embers", "desc": "Every landing bursts into flame around her. Jump into the crowd."},
+  "stats": {"hp": 95, "move": 7.0, "armor": 0, "regen": 0.35, "crit": 0.05, "critd": 1.8, "magnet": 4.2, "dodge": 1.6}},
+ "magpie": {"name": "The Magpie", "title": "Thief of the King's Eyes", "model": "res://assets/characters/magpie.glb", "scale": 1.08, "weapon": "gloomsickle", "rim": "#a9b8ff", "light": "#8f9cff",
+  "lore": "Paid in advance to rob a grave. The grave, it turned out, was expecting company.",
+  "trait": {"id": "wings", "name": "Borrowed Wings", "desc": "Can jump a second time in the air, and is ready to dodge again sooner."},
+  "stats": {"hp": 90, "move": 7.9, "armor": 0, "regen": 0.2, "crit": 0.12, "critd": 1.95, "magnet": 3.0, "dodge": 1.05, "leaps": 2}}}

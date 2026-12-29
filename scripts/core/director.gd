@@ -4,6 +4,9 @@ var game: Node; var m: Dictionary; var acc := 0.0; var ev := 0; var pressure := 
 
 func setup(g: Node, map: Dictionary) -> void: game = g; m = map; acc = 0.0; ev = 0; pressure = 0.0; on = true
 
+## Picking a run up half way: what has already happened does not happen again.
+func skip() -> void: while ev < m.events.size() and m.events[ev].t <= game.clock(): ev += 1
+
 func ring_point(r: float, a := -1.0) -> Vector3:
 	var pp: Vector3 = game.player.pos; var B: float = game.ground.bound - 2.0
 	for i in 12:
@@ -21,7 +24,7 @@ func scale_enemies(t: float) -> void:
 	var S: Dictionary = m.scale; e.hp_scale = S.hp * (1.0 + (k * T.hp_per_minute + k * k * T.hp_per_minute_sq) * float(S.get("grow", 1.0))); e.dmg_scale = S.dmg * (1.0 + k * T.damage_per_minute); e.spd_scale = S.spd * (1.0 + k * T.speed_per_minute)
 
 func tick(dt: float) -> void:
-	var t: float = game.st.time; scale_enemies(t); var e: Enemies = game.enemies; var w := wave(t); var T: Dictionary = DB.tuning.director
+	var t: float = game.clock(); scale_enemies(t); var e: Enemies = game.enemies; var w := wave(t); var T: Dictionary = DB.tuning.director
 	pressure = lerpf(pressure, float(e.alive) / float(w.cap), 1.0 - exp(-dt * 0.8))
 	if not on: return
 	var rate: float = w.rate

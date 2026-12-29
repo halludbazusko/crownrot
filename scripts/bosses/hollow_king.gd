@@ -111,7 +111,7 @@ func _lane_burst(a: float, lead: float) -> void:
 		game.fx.decal(o + v * 10, Vector2(2.4, 18), a, 9, "royal", 1.6, 1.5); Sfx.at("fire_boom", o + v * 6, 0.8)
 		for i in 5: game.fx.beam(game.ground_at(o + v * (3.0 + i * 3.4)), 0.7, 4.5, "royal", 0.5, true, 1.2, i * 0.03)
 		var w: Vector3 = game.player.pos - o; w.y = 0; var al := w.dot(v)
-		if al > 1.0 and al < 18.5 and absf(w.cross(v).y) < 0.95: game.player.hurt(e.d.dmg * 0.8, o))
+		if al > 1.0 and al < 18.5 and absf(w.cross(v).y) < 0.95: game.player.hurt(e.d.dmg * 0.8, o, Player.FLOOR))
 
 func _cast(events: Array, k := 1.0, then := Callable()) -> void:
 	var E := [[0.3, func() -> void: Sfx.at("boss_charge", pos); game.fx.play("ca_hostile", pos + Vector3.UP * 5.6, 4.0, "hostile"); game.fx.decal(pos, Vector2(8, 8), 0, 3, "hostile", 2.0, 1.2)]]; E.append_array(events); _play("cast", k, E, then)

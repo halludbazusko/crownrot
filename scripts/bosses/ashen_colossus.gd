@@ -130,7 +130,7 @@ func _swing_tick(dt: float) -> void:
 	swing.t += dt; swing.tr -= dt; var q: float = smoothstep(0.0, 1.0, clampf(swing.t / swing.T, 0.0, 1.0)); var an: float = lerpf(swing.a0, swing.a1, q); var f := Vector3(sin(an), 0, cos(an)); var a: Arm = swing.a; a.at = game.ground_at(pos + f * 15.0); game.rig.shake(0.05)
 	if swing.tr <= 0.0: swing.tr = 0.035; for r in [10.0, 13.0, 16.0, 18.6]: var p: Vector3 = game.ground_at(pos + f * r); game.fx.play("step", p, 3.6, "smoke"); game.fx.lick(p + Vector3.UP * 0.5, 1.1, 0.5, 1.1)
 	var w: Vector3 = game.player.pos - pos; w.y = 0
-	if not swing.hit and w.length() < swing.r and absf(wrapf(atan2(w.x, w.z) - an, -PI, PI)) < 0.13 and not game.player.invuln(): swing.hit = true; game.player.hurt(e.d.dmg * 0.9, pos)
+	if not swing.hit and w.length() < swing.r and absf(wrapf(atan2(w.x, w.z) - an, -PI, PI)) < 0.13 and not game.player.invuln() and game.player.air < 1.1: swing.hit = true; game.player.hurt(e.d.dmg * 0.9, pos, 1.1)
 	if swing.t >= swing.T:
 		if phase >= 1: for i in 9: var b: float = lerpf(swing.a0, swing.a1, i / 8.0); game.enemies.shoot(pos + Vector3(sin(b), 0, cos(b)) * 12.0 + Vector3.UP, Vector3(sin(b), 0, cos(b)) * 7.5, e.d.dmg * 0.5, 0.42, 5.0)
 		swing = {}

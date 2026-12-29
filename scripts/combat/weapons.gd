@@ -55,7 +55,9 @@ func on_boon(id: String) -> void:
 			var p := Projectiles.P.new(); p.kind = Projectiles.ORBIT; p.elem = "fire"; p.mode = 0; p.size = 0.42; p.rad = 0.8; p.tail = 1.7; p.orbit = 2.7; p.spin = 3.0; p.ang = i * TAU / 3.0; p.life = 1e9; p.dmg = 14.0; p.rehit = 0.45; p.src = proc; p.pierce = 999; p.h = 1.1; game.shots.add(p); ember.append(p)
 
 # ---------------------------------------------------------------- derived numbers
-func dmg(w: W) -> float: return w.d.dmg * game.st.might * (1.0 + w.m.get("dmg", 0.0)) * (1.0 + 0.07 * (w.level - 1))
+## The Oathless hits harder the worse it goes.
+func spite() -> float: return 1.0 + 0.30 * clampf(1.0 - game.player.hp / game.st.maxhp, 0.0, 1.0) if game.hero.trait.id == "spite" else 1.0
+func dmg(w: W) -> float: return w.d.dmg * game.st.might * spite() * (1.0 + w.m.get("dmg", 0.0)) * (1.0 + 0.07 * (w.level - 1))
 func area(w: W) -> float: return w.d.area * game.st.area * (1.0 + w.m.get("area", 0.0))
 func cooldown(w: W) -> float: return w.d.cd / (game.st.haste * (1.0 + w.m.get("cd", 0.0)))
 func speed(w: W) -> float: return w.d.speed * game.st.speed * (1.0 + w.m.get("speed", 0.0))
@@ -293,12 +295,13 @@ func strike(e: Enemies.E, d: float, el: String, src: RefCounted, dir: Vector3, k
 	if e.hp <= 0.0 or e.immune > 0.0: return
 	var w: W = src if src else proc; var st: RunStats = game.st; var sw: bool = w.d.school == "sword"; var S := synergies
 	var crit := randf() < st.crit + float(w.m.get("crit", 0.0)) + float(w.d.get("crit", 0.0)) or (S.has("conductor") and el == "lightning" and e.frozen > 0.0)
-	d *= randf_range(0.92, 1.08) * (st.critd if crit else 1.0) * (1.25 if e.shock > 0.0 else 1.0) * (1.2 if e.hex > 0.0 else 1.0)
+	var own := d; d *= randf_range(0.92, 1.08) * (st.critd if crit else 1.0) * (1.25 if e.shock > 0.0 else 1.0) * (1.2 if e.hex > 0.0 else 1.0)
 	e.last = w.d.school; var c := e.pos + Vector3.UP * e.h * 0.5
+	if w != proc: own = d      # what a triggered blast hands on: a blast born of a blast never grows, or the chain runs away
 	if S.has("shatterpoint") and sw and e.frozen > 0.0: d *= 2.0; e.frozen = 0.0; e.chill = 0.0; game.fx.play("ex_ice", c, 1.0, "ice"); Sfx.at("ice_shatter", c)
-	if S.has("thermal") and ((el == "fire" and (e.chill > 0.3 or e.frozen > 0.0)) or (el == "ice" and e.burn_t > 0.0)): e.chill = 0.0; e.frozen = 0.0; e.burn_t = 0.0; _later_boom(e.pos, 2.4, d * 0.9 + 12.0 * st.might, "ice", "ex_ice")
-	if S.has("stormfire") and el == "lightning" and e.burn_t > 0.0: e.burn_t = 0.0; _later_boom(e.pos, 2.4, d * 0.8 + 12.0 * st.might, "fire", "ex_fire")
-	if S.has("eclipse") and el == "dark" and e.brand > 0.0: e.brand = 0.0; game.later(0.05, _judge.bind(proc, e.pos, 1.9, d * 1.1))
+	if S.has("thermal") and ((el == "fire" and (e.chill > 0.3 or e.frozen > 0.0)) or (el == "ice" and e.burn_t > 0.0)): e.chill = 0.0; e.frozen = 0.0; e.burn_t = 0.0; _later_boom(e.pos, 2.4, own * 0.9 + 12.0 * st.might, "ice", "ex_ice")
+	if S.has("stormfire") and el == "lightning" and e.burn_t > 0.0: e.burn_t = 0.0; _later_boom(e.pos, 2.4, own * 0.8 + 12.0 * st.might, "fire", "ex_fire")
+	if S.has("eclipse") and el == "dark" and e.brand > 0.0: e.brand = 0.0; game.later(0.05, _judge.bind(proc, e.pos, 1.9, own * 1.1))
 	if S.has("galvanic") and sw and crit:
 		var used := {e.id: true}; var nx: Enemies.E = game.enemies.nearest(e.pos, 6.0, used)
 		if nx: game.later(0.04, _chain.bind(proc, c, nx, 2, d * 0.45, used))
